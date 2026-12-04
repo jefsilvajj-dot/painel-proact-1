@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!--
-  PAINEL PROACT (versão independente, v18)
+  PAINEL PROACT (versão independente, v19)
   Funciona em qualquer hospedagem de arquivo estático (GitHub Pages, Netlify, Firebase Hosting).
   Antes de usar, cole abaixo a configuração do seu projeto Firebase (bloco PROACT_CONFIG).
 -->
@@ -364,6 +364,32 @@ body.is-adm .oee-cfg-txt{display:none}
 .mig-tag[data-s="critico"]{border-color:var(--crit);background:var(--crit-bg)}
 .mig-tag span{font-weight:500;color:var(--muted)}
 .chip-mig{font-weight:600;font-style:italic}
+/* v19: várias observações por tópico, cada uma com resposta e status (OK verde · Em andamento amarelo · Atrasado vermelho) */
+.obs-lista{display:flex;flex-direction:column;gap:10px;width:100%}
+.obs-card{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:6px;background:var(--surface)}
+.obs-card[data-s="ok"]{border-left-color:var(--ok)}
+.obs-card[data-s="andamento"]{border-left-color:var(--warn)}
+.obs-card[data-s="atrasado"]{border-left-color:var(--crit)}
+.obs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px}
+.obs-card textarea{box-sizing:border-box;min-height:0!important;height:auto;resize:none;overflow:hidden;padding:6px 9px;line-height:1.4}
+.obs-g{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.obs-stl{flex:1 0 100%;font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.obs-st{flex:1 1 0;min-width:max-content;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);color:var(--muted);font:600 14px var(--font-body);cursor:pointer}
+@media (max-width:520px){.obs-g{gap:6px}.obs-st{gap:5px;padding:8px 8px;font-size:13px}}
+.obs-st::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.obs-st[aria-pressed="true"]{font-weight:700;border-color:currentColor}
+.obs-st[aria-pressed="true"]::before{background:currentColor}
+.obs-st[data-v="ok"][aria-pressed="true"]{color:var(--ok);background:var(--ok-bg)}
+.obs-st[data-v="andamento"][aria-pressed="true"]{color:var(--warn);background:var(--warn-bg)}
+.obs-st[data-v="atrasado"][aria-pressed="true"]{color:var(--crit);background:var(--crit-bg)}
+.obs-st:disabled{cursor:default}
+.obs-add{align-self:flex-start;margin-top:8px}
+.obs-rm{font-size:12px}
+.obs-rm.armed{color:var(--crit);font-weight:700}
+.ro .obs-add,.ro .obs-rm{display:none}
+.chip-ob{font-weight:700}
+.chip-ob[data-c="atrasado"]{color:var(--crit)}
+.chip-ob[data-c="andamento"]{color:var(--warn)}
 .semturno{display:inline-flex;align-items:center;align-self:flex-start;gap:8px;padding:5px 11px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font:600 13px var(--font-body);cursor:pointer}
 .semturno input{margin:0;accent-color:var(--muted)}
 .semturno:has(input:checked){color:var(--ink);background:var(--field);border:1px solid var(--muted)}
@@ -500,7 +526,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v18 · Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v19 ·Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="imgModal" hidden role="dialog" aria-modal="true" aria-label="Imagem do relatório">
@@ -698,6 +724,39 @@ function topicosDe(prefix,areas){
   var a=(areas||AREAS).filter(function(x){return x.p===prefix})[0];
   return a?(a.itens||[]).map(function(r,i){return {k:prefix+'_item_'+i,r:r,t:'check',obs:1}}):[];
 }
+/* v19: várias observações por tópico (Depósito, Qualidade, Manutenção…). Cada uma tem texto, resposta e status:
+   OK (verde), Em andamento (amarelo) ou Atrasado (vermelho); sem status = ainda não classificada.
+   A 1ª observação usa o campo antigo <tópico>_comment (assim nada do que já existe se perde); as demais usam <tópico>_o2_t, _o3_t…
+   Resposta: <tópico>_oN_r · Status: <tópico>_oN_s · Quantidade: <tópico>_on. Essas chaves ficam gravadas no banco: nunca renomear. */
+var OBS_ST=['ok','andamento','atrasado'];
+var OBS_TXT={ok:'OK',andamento:'Em andamento',atrasado:'Atrasado'};
+var OBS_COR={ok:'#1E7A4B',andamento:'#A86200',atrasado:'#B3261E'};
+var OBS_MAX=30;
+function obsTxt(v){return v==null?'':String(v)}
+function obsKeys(k,i){return {t:i===1?k+'_comment':k+'_o'+i+'_t',r:k+'_o'+i+'_r',s:k+'_o'+i+'_s'}}
+function obsStat(v){return OBS_ST.indexOf(v)>=0?v:''}
+function obsN(d,k){var n=parseInt(d[k+'_on'],10);return(n>=1&&n<=OBS_MAX)?n:1}
+function obsDe(d,k){
+  var out=[],n=obsN(d,k);
+  for(var i=1;i<=n;i++){
+    var ks=obsKeys(k,i),t=obsTxt(d[ks.t]).trim(),r=obsTxt(d[ks.r]).trim();
+    if(t||r)out.push({i:i,t:t,r:r,s:obsStat(d[ks.s])});
+  }
+  return out;
+}
+function topicoAtivo(d,it){var v=d[it.k];return it.t==='check'?v===true:(it.t==='simnao'&&v==='Sim')}
+function obsContar(d,p){
+  var c={ok:0,andamento:0,atrasado:0,sem:0};
+  topicosDe(p).forEach(function(it){
+    if(!it.obs||it.leg||!topicoAtivo(d,it))return;
+    obsDe(d,it.k).forEach(function(e){c[e.s||'sem']++});
+  });
+  return c;
+}
+function obsWrap(k,cls){
+  return '<div class="'+cls+' obs-wrap" data-obs="'+k+'" hidden><div class="obs-lista"></div>'+
+    '<button type="button" class="btn sm obs-add" data-obsadd="'+k+'">+ Adicionar nova observação</button></div>';
+}
 function fld(id,f,label,ph,n){
   return '<div class="fld"><label for="'+id+'-'+f+'">'+label+'</label><textarea id="'+id+'-'+f+'" data-f="'+f+'" rows="'+(n||2)+'" placeholder="'+ph+'"></textarea></div>';
 }
@@ -739,12 +798,12 @@ function itemHtml(id,it){
   }
   if(it.t==='check'){
     h='<label class="subopt"><input type="checkbox" data-item="'+k+'"> '+r+(it.leg?' (registro antigo)':'')+'</label>';
-    if(it.obs)h='<div class="occurrence">'+h+'<div class="occurrence-comment" hidden><label for="'+id+'-'+k+'_comment">Observação</label><textarea id="'+id+'-'+k+'_comment" data-f="'+k+'_comment" rows="2" placeholder="Descreva a observação"></textarea></div></div>';
+    if(it.obs)h='<div class="occurrence">'+h+obsWrap(k,'occurrence-comment')+'</div>';
     return it.leg?legacyWrap(k,h):h;
   }
   var choices=(it.t==='meta')?['Atendendo a meta','Fora da meta']:['Sim','Não'];
   h='<div class="subrow"><span class="subrow-title">'+r+(it.leg?' (registro antigo)':'')+'</span><div class="subgrid">'+radiosHtml(id,k,choices)+'</div></div>';
-  if(typeof it.obs==='string')h+='<div class="incident-comment" hidden><label for="'+id+'-'+k+'_comment">'+esc(it.obs)+'</label><textarea id="'+id+'-'+k+'_comment" data-f="'+k+'_comment" rows="2" placeholder="Descreva o incidente ocorrido"></textarea></div>';
+  if(typeof it.obs==='string')h+=obsWrap(k,'incident-comment');
   return it.leg?legacyWrap(k,h):h;
 }
 function detalhes(id,prefix,comment){
@@ -843,6 +902,33 @@ function visib(row){
     var v=d[w.dataset.legacy];w.hidden=!(v===true||(typeof v==='string'&&v!==''));
   });
 }
+/* v19: cartões de observação de cada tópico. Só mexe no fim da lista, para não atrapalhar quem está digitando. */
+function obsCard(id,k,i){
+  var ks=obsKeys(k,i),c=document.createElement('div');
+  c.className='obs-card';c.dataset.i=String(i);c.dataset.s='';
+  c.innerHTML=
+    '<div class="obs-h"><label for="'+id+'-'+ks.t+'">Observação '+i+'</label><button type="button" class="lnk obs-rm" data-obsrm="'+k+'|'+i+'" hidden>Remover</button></div>'+
+    '<textarea id="'+id+'-'+ks.t+'" data-f="'+ks.t+'" rows="2" placeholder="Descreva a observação"></textarea>'+
+    '<div class="obs-h"><label for="'+id+'-'+ks.r+'">Resposta</label></div>'+
+    '<textarea id="'+id+'-'+ks.r+'" data-f="'+ks.r+'" rows="2" placeholder="O que foi feito ou qual a previsão"></textarea>'+
+    '<div class="obs-g" role="group" aria-label="Status da observação '+i+'"><span class="obs-stl">Status</span>'+
+    OBS_ST.map(function(v){return '<button type="button" class="obs-st" data-obsst="'+k+'|'+i+'|'+v+'" data-v="'+v+'" aria-pressed="false">'+OBS_TXT[v]+'</button>'}).join('')+'</div>';
+  return c;
+}
+function obsRender(row){
+  var d=row.data,id=row.el.dataset.id;
+  row.el.querySelectorAll('[data-obs]').forEach(function(w){
+    var k=w.dataset.obs,n=obsN(d,k),lista=w.querySelector('.obs-lista');
+    while(lista.children.length<n){var c=obsCard(id,k,lista.children.length+1);lista.appendChild(c);if(readOnly)lock(c)}
+    while(lista.children.length>n)lista.lastElementChild.remove();
+    [].forEach.call(lista.children,function(c,j){
+      var s=obsStat(d[obsKeys(k,j+1).s]);
+      c.dataset.s=s;
+      c.querySelectorAll('.obs-st').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===s))});
+      var rm=c.querySelector('.obs-rm');if(rm)rm.hidden=n<2;
+    });
+  });
+}
 function metaMostrar(row,t){var n=oeeNum(row.data.oee_meta);t.value=(n!==null&&n>0&&n<=100)?fmtMeta(n):''}
 function pintarOee(row){
   var d=row.data,m=metaDe(d);
@@ -883,15 +969,17 @@ function migMostrar(row){
     var mk=t.dataset.mig,s=stOf(d,mk.replace(/_mig$/,'_s')),dia=fmtDia(d[mk]);
     var on=!!dia&&ehPendente(s);
     t.hidden=!on;
-    if(on){t.dataset.s=s;t.innerHTML='Veio do dia anterior ('+esc(dia)+') <span>Atualize ou mude o status quando for resolvido.</span>'}
+    if(on){t.dataset.s=s;t.innerHTML='Veio do dia anterior ('+esc(dia)+') <span>Atualize a resposta e o status de cada item; quando tudo estiver resolvido, mude o status da área.</span>'}
   });
 }
 function resumoLinha(row){
   var bx=row.el.querySelector('[data-sum]');if(!bx)return;
   var d=row.data,h='',m=metaDe(d);
   todasAreas().forEach(function(a){
-    var s=stOf(d,a.sk),sr=semRep(d,a.sk),mg=!!fmtDia(d[a.p+'_mig'])&&ehPendente(s);
-    h+='<span class="chip" data-s="'+s+'">'+esc(a.nome)+(s?' · '+STATUS_TXT[s]:'')+(mg?' · <b class="chip-mig">dia anterior</b>':'')+(sr?' · <b class="chip-sr">sem representante</b>':'')+'</span>';
+    var s=stOf(d,a.sk),sr=semRep(d,a.sk),mg=!!fmtDia(d[a.p+'_mig'])&&ehPendente(s),ob=obsContar(d,a.p);
+    h+='<span class="chip" data-s="'+s+'">'+esc(a.nome)+(s?' · '+STATUS_TXT[s]:'')+(mg?' · <b class="chip-mig">dia anterior</b>':'')+(sr?' · <b class="chip-sr">sem representante</b>':'')+
+      (ob.atrasado?' · <b class="chip-ob" data-c="atrasado">'+ob.atrasado+(ob.atrasado===1?' atrasado':' atrasados')+'</b>':'')+
+      (ob.andamento?' · <b class="chip-ob" data-c="andamento">'+ob.andamento+' em andamento</b>':'')+'</span>';
   });
   OEE_TURNOS.forEach(function(o){
     if(semTurno(d,o[2])){h+='<span class="mini" data-cor="">OEE '+o[0]+' sem turno</span>';return}
@@ -905,6 +993,7 @@ function resumoLinha(row){
 }
 function apply(row){
   var d=row.data;
+  obsRender(row);
   row.el.querySelectorAll('[data-f]').forEach(function(x){
     if(x===document.activeElement)return;
     var v=d[x.dataset.f];v=(v==null)?'':String(v);
@@ -935,7 +1024,7 @@ function apply(row){
 }
 function lock(el){
   el.querySelectorAll('textarea,input').forEach(function(x){x.readOnly=readOnly});
-  el.querySelectorAll('input[type=checkbox],input[type=radio],button[data-comment],button[data-clear]').forEach(function(x){x.disabled=readOnly});
+  el.querySelectorAll('input[type=checkbox],input[type=radio],button[data-comment],button[data-clear],button[data-obsst],button[data-obsadd],button[data-obsrm]').forEach(function(x){x.disabled=readOnly});
 }
 function stats(){
   var c={ok:0,atencao:0,critico:0};
@@ -1178,6 +1267,44 @@ box.addEventListener('click',function(e){
     row.data[ck]=nv;pc[ck]=nv;apply(row);queueSave(id,pc,100);
     return;
   }
+  if(b.dataset.obsst){
+    /* status da observação: toque no que já está marcado para desmarcar */
+    var os=b.dataset.obsst.split('|'),osk=obsKeys(os[0],+os[1]),po={};
+    var onv=(obsStat(row.data[osk.s])===os[2])?'':os[2];
+    po[osk.s]=onv;row.data[osk.s]=onv;
+    obsRender(row);resumoLinha(row);queueSave(id,po,50);
+    return;
+  }
+  if(b.dataset.obsadd){
+    var oak=b.dataset.obsadd,oan=obsN(row.data,oak);
+    if(oan>=OBS_MAX){toast('Limite de '+OBS_MAX+' observações neste tópico.');return}
+    var oas=obsKeys(oak,oan+1),pa={};
+    pa[oak+'_on']=oan+1;pa[oas.t]='';pa[oas.r]='';pa[oas.s]='';
+    Object.keys(pa).forEach(function(x){row.data[x]=pa[x]});
+    obsRender(row);resumoLinha(row);queueSave(id,pa,100);
+    var oat=row.el.querySelector('[data-f="'+oas.t+'"]');
+    if(oat){oat.focus();requestAnimationFrame(function(){resizeVisibleNotes(oat.closest('.obs-card'))})}
+    return;
+  }
+  if(b.dataset.obsrm){
+    /* dois toques (como em "Remover linha"); as observações seguintes sobem uma posição */
+    if(!b.dataset.armed){
+      b.dataset.armed='1';b.textContent='Confirmar remoção';b.classList.add('armed');
+      b._t=setTimeout(function(){b.dataset.armed='';b.textContent='Remover';b.classList.remove('armed')},4000);
+      return;
+    }
+    var orp=b.dataset.obsrm.split('|'),ork=orp[0],ori=+orp[1],orn=obsN(row.data,ork),pr={};
+    for(var oj=ori;oj<orn;oj++){
+      var oa1=obsKeys(ork,oj),oa2=obsKeys(ork,oj+1);
+      pr[oa1.t]=obsTxt(row.data[oa2.t]);pr[oa1.r]=obsTxt(row.data[oa2.r]);pr[oa1.s]=obsStat(row.data[oa2.s]);
+    }
+    var oal=obsKeys(ork,orn);pr[oal.t]='';pr[oal.r]='';pr[oal.s]='';
+    pr[ork+'_on']=Math.max(1,orn-1);
+    Object.keys(pr).forEach(function(x){row.data[x]=pr[x]});
+    row.el.querySelectorAll('.obs-rm').forEach(function(x){clearTimeout(x._t);x.dataset.armed='';x.textContent='Remover';x.classList.remove('armed')});
+    apply(row);queueSave(id,pr,100);
+    return;
+  }
   if(b.dataset.comment){
     var prefix=b.dataset.comment, k=prefix+'_open', isOpen=!row.data[k];
     row.data[k]=isOpen;var patch={};patch[k]=isOpen;queueSave(id,patch,100);
@@ -1247,25 +1374,19 @@ function snapAtual(turno){
     criadoEm:Date.now(),por:uid||'',dia:dayId,tema:$('tema').value||'',
     areas:AREAS.map(function(a){return {p:a.p,nome:a.nome,itens:a.itens}}),linhas:linhasAtuais()};
 }
-function selecionados(d,prefix,areas){
+/* v19: o que está marcado em cada área, cada item com a lista das suas observações (texto, resposta e status). */
+function itensSel(d,prefix,areas){
   var out=[];
   topicosDe(prefix,areas).forEach(function(it){
     var v=d[it.k];
     if(it.t==='llsw'){
       var parts=LLSW_TURNOS.map(function(t){var x=d['seg_llsw_'+t[0]];return x?t[1]+': '+x:null}).filter(Boolean);
-      if(parts.length)out.push(it.r+' — '+parts.join(' · '));
-      if(typeof v==='string'&&v)out.push(it.r+' (registro antigo): '+v);
+      if(parts.length)out.push({t:it.r+' — '+parts.join(' · '),obs:[]});
+      if(typeof v==='string'&&v)out.push({t:it.r+' (registro antigo): '+v,obs:[]});
       return;
     }
-    if(v===true){
-      var note=(d[it.k+'_comment']||'').trim();
-      out.push(it.r+(note?' — Comentário: '+note:''));
-      return;
-    }
-    if(typeof v==='string'&&v){
-      var extra=(typeof it.obs==='string'&&v==='Sim')?(d[it.k+'_comment']||'').trim():'';
-      out.push(it.r+': '+v+(extra?' — Observação: '+extra:''));
-    }
+    if(v===true){out.push({t:it.r,h:it.r,obs:obsDe(d,it.k)});return}
+    if(typeof v==='string'&&v)out.push({t:it.r+': '+v,h:it.r+' '+v,obs:(typeof it.obs==='string'&&v==='Sim')?obsDe(d,it.k):[]});
   });
   return out;
 }
@@ -1281,7 +1402,19 @@ function resumo(sn){
       var mg=fmtDia(d[k.replace(/_s$/,'_mig')]);if(mg&&ehPendente(s))L.push('Pendência do dia anterior ('+mg+')');
     };
     var pt=function(vk,sk){return semTurno(d,sk)?'Sem turno':pct(vk)};
-    var subt=function(k){var a=selecionados(d,k,areas);if(a.length)L.push('Subtópicos: '+a.join(', '))};
+    var subt=function(k){
+      var its=itensSel(d,k,areas),simples=its.filter(function(x){return !x.obs.length}).map(function(x){return x.t});
+      if(simples.length)L.push('Subtópicos: '+simples.join(', '));
+      its.forEach(function(x){
+        if(!x.obs.length)return;
+        L.push((x.h||x.t)+':');
+        x.obs.forEach(function(e,j){
+          L.push('  Observação '+(j+1)+': '+(e.t||'—'));
+          if(e.r)L.push('  Resposta: '+e.r);
+          if(e.s)L.push('  Status: '+OBS_TXT[e.s]);
+        });
+      });
+    };
     L.push('','Linha: '+g('linha'),'','Segurança:');st('seg_s');subt('seg');
     if(g('seg_c'))L.push('Comentário: '+g('seg_c'));L.push('','Qualidade:');st('qua_s');subt('qua');
     if(g('qua_c'))L.push('Comentário: '+g('qua_c'));L.push('','Performance');st('per_s');subt('per');if(g('per_c'))L.push('Comentário: '+g('per_c'));
@@ -1357,9 +1490,23 @@ function paintLinha(ctx,d,draw,areas){
   function row(nome,sk,prefix,extraH,extraFn){
     ctx.font=F;
     var mg=fmtDia(d[prefix+'_mig']);
-    var paras=(mg&&ehPendente(stOf(d,sk))?['Pendência do dia anterior ('+mg+')']:[]).concat(selecionados(d,prefix,areas).map(function(s){return '• '+s}));
-    if(g(prefix+'_c'))paras.push('Comentário: '+g(prefix+'_c'));
-    var lines=[];paras.forEach(function(p){lines=lines.concat(wrapTxt(ctx,p,TW))});
+    var paras=[];
+    if(mg&&ehPendente(stOf(d,sk)))paras.push({t:'Pendência do dia anterior ('+mg+')'});
+    itensSel(d,prefix,areas).forEach(function(x){
+      paras.push({t:'• '+x.t,b:!!x.obs.length});
+      x.obs.forEach(function(e,j){
+        paras.push({t:'Observação '+(j+1)+': '+(e.t||'—'),x:30});
+        if(e.r)paras.push({t:'Resposta: '+e.r,x:30});
+        if(e.s)paras.push({t:OBS_TXT[e.s],x:30,c:OBS_COR[e.s],b:true,dot:true});
+      });
+    });
+    if(g(prefix+'_c'))paras.push({t:'Comentário: '+g(prefix+'_c')});
+    var lines=[];
+    paras.forEach(function(p){
+      var ix=p.x||0;ctx.font=(p.b?'700 ':'')+F;
+      wrapTxt(ctx,p.t,TW-ix-(p.dot?26:0)).forEach(function(s,i){lines.push({s:s,x:ix,c:p.c,b:p.b,dot:!!p.dot&&i===0})});
+    });
+    ctx.font=F;
     var s=stOf(d,sk), sr=semRep(d,sk);
     ctx.font='700 24px '+FONT;
     var sl=wrapTxt(ctx,STATUS_TXT[s]||'Sem status',ILBL-IPX*2-26);
@@ -1380,7 +1527,11 @@ function paintLinha(ctx,d,draw,areas){
         ctx.fillStyle=IC.crit;ctx.beginPath();ctx.arc(IM+IPX+8,ry+15,8,0,Math.PI*2);ctx.fill();
         rl.forEach(function(l,i){txt(l,IM+IPX+26,ry+i*30,'700 24px '+FONT,IC.crit)});
       }
-      if(lines.length)lines.forEach(function(l,i){txt(l,TX,y+IPY+i*ILH,F,IC.ink)});
+      if(lines.length)lines.forEach(function(l,i){
+        var ly=y+IPY+i*ILH,lc=l.c||IC.ink;
+        if(l.dot){ctx.fillStyle=lc;ctx.beginPath();ctx.arc(TX+l.x+9,ly+15,9,0,Math.PI*2);ctx.fill()}
+        txt(l.s,TX+l.x+(l.dot?26:0),ly,(l.b?'700 ':'')+F,lc);
+      });
       else txt('Sem registro',TX,y+IPY,'italic '+F,IC.mut);
       rect(IM,y+h-2,CWD,2,IC.ln);
       if(extraFn)extraFn(TX,y+IPY+th+16);
@@ -1561,35 +1712,49 @@ $('turnoBox').addEventListener('click',async function(e){
     imagemDe(sn);
   }catch(err){console.error(err);toast('Não foi possível registrar o relatório. Tente de novo.')}
 });
-/* v18: o que cada área em Atenção/Crítico leva para o dia seguinte.
-   Leva: o status, as opções marcadas (com a observação de cada uma), as respostas "Sim" e a observação geral da área.
-   Não leva: LLSW, OEE e impactos (são medições do dia), respostas "Não" (são conferência do dia) nem "sem representante" (é presença do dia). */
-function camposDaArea(d,a){
-  var o={},p=a.p;
+/* O que cada área leva para o dia seguinte (v19).
+   Observação "Em andamento" ou "Atrasado": passa sempre, com a resposta, mesmo que a área esteja OK ou sem status.
+   Observação "OK": não passa (já foi resolvida; fica só no relatório do dia).
+   Observação sem status: passa só se a área estiver em Atenção/Crítico (como na v18).
+   Área em Atenção/Crítico leva também o status, as opções marcadas, as respostas "Sim" e a observação geral.
+   Não leva: LLSW, OEE e impactos (são medições do dia), respostas "Não" (são conferência do dia) nem "sem representante" (é presença do dia).
+   info (opcional) recebe a contagem: atrasado, andamento, sem (levados) e ok (resolvidos, que ficam no dia). */
+function camposDaArea(d,a,info){
+  var o={},p=a.p,pend=ehPendente(stOf(d,a.sk));
+  info=info||{};info.atrasado=0;info.andamento=0;info.sem=0;info.ok=0;
   topicosDe(p).forEach(function(it){
-    if(it.leg||it.t==='llsw'||it.t==='meta')return;
-    var v=d[it.k],cm=String(d[it.k+'_comment']==null?'':d[it.k+'_comment']);
-    if(it.t==='check'){
-      if(it.r==='Sem ocorrências'||v!==true)return;
-      o[it.k]=true;if(cm.trim())o[it.k+'_comment']=cm;
-      return;
+    if(it.leg||it.t==='llsw'||it.t==='meta'||!topicoAtivo(d,it))return;
+    if(it.t==='check'&&it.r==='Sem ocorrências')return;
+    var val=(it.t==='check')?true:'Sim';
+    if(!it.obs){if(pend)o[it.k]=val;return}
+    var todas=obsDe(d,it.k),levar=[];
+    todas.forEach(function(e){
+      if(e.s==='ok'){info.ok++;return}
+      if(e.s||pend){levar.push(e);info[e.s||'sem']++}
+    });
+    if(todas.length?!levar.length:!pend)return;
+    o[it.k]=val;
+    if(levar.length){
+      o[it.k+'_on']=levar.length;
+      levar.forEach(function(e,j){var ks=obsKeys(it.k,j+1);o[ks.t]=e.t;o[ks.r]=e.r;o[ks.s]=e.s});
     }
-    if(v==='Sim'){o[it.k]=v;if(typeof it.obs==='string'&&cm.trim())o[it.k+'_comment']=cm}
   });
   var gc=String(d[p+'_c']==null?'':d[p+'_c']);
-  if(gc.trim()){o[p+'_c']=gc;o[p+'_open']=true}
+  if(pend&&gc.trim()){o[p+'_c']=gc;o[p+'_open']=true}
   return o;
 }
 /* Monta o que a linha do novo dia recebe: pendências das áreas e o OEE dia anterior (média dos turnos que rodaram). */
 function migrarLinha(d,dia){
   var campos={},areas=[];
   todasAreas().forEach(function(a){
-    var s=stOf(d,a.sk);
-    if(!ehPendente(s))return;
-    var c=camposDaArea(d,a);
+    var s=stOf(d,a.sk),inf={},c=camposDaArea(d,a,inf);
+    /* nada em aberto e a área não está em Atenção/Crítico: não leva nada */
+    if(!ehPendente(s)&&!(inf.atrasado+inf.andamento))return;
     Object.keys(c).forEach(function(k){campos[k]=c[k]});
-    campos[a.sk]=s;campos[a.p+'_mig']=dia;
-    areas.push({nome:a.nome,s:s});
+    /* área que estava OK ou sem status mas tem item em aberto: no novo dia vem em Atenção (em andamento) ou Crítico (atrasado) */
+    var ns=ehPendente(s)?s:(inf.atrasado?'critico':'atencao');
+    campos[a.sk]=ns;campos[a.p+'_mig']=dia;
+    areas.push({nome:a.nome,s:ns,atrasado:inf.atrasado,andamento:inf.andamento,sem:inf.sem,ok:inf.ok});
   });
   /* a meta de OEE é da linha (não do dia): continua valendo no novo dia */
   var mt=String(d.oee_meta==null?'':d.oee_meta).trim();
@@ -1602,13 +1767,28 @@ function migrarLinha(d,dia){
   }
   return {campos:campos,areas:areas,oee:oee,falta:md.falta};
 }
+function txtMigArea(a){
+  var p=[];
+  if(a.atrasado)p.push(a.atrasado+(a.atrasado===1?' atrasado':' atrasados'));
+  if(a.andamento)p.push(a.andamento+' em andamento');
+  if(a.sem)p.push(a.sem+' sem status');
+  if(a.ok)p.push(a.ok+(a.ok===1?' OK (não passa)':' OK (não passam)'));
+  return a.nome+' ('+STATUS_TXT[a.s]+')'+(p.length?': '+p.join(', '):'');
+}
 function prevFim(){
   var el=$('fimPrev');el.textContent='';
   var dia=String(dayId||'').slice(0,10),pend=[],oees=[],avisos=[];
   [].forEach.call(box.children,function(s){
     var r=rows.get(s.dataset.id);if(!r)return;
     var mg=migrarLinha(r.data,dia),nome='Linha '+(String(r.data.linha||'').trim()||'sem número');
-    if(mg.areas.length)pend.push(nome+': '+mg.areas.map(function(a){return a.nome+' ('+STATUS_TXT[a.s]+')'}).join(', '));
+    if(mg.areas.length)pend.push(nome+': '+mg.areas.map(txtMigArea).join('; '));
+    /* observação sem status numa área fora de Atenção/Crítico não passa: avisa para a pessoa marcar o status */
+    todasAreas().forEach(function(a){
+      var c=obsContar(r.data,a.p),st=stOf(r.data,a.sk),inf={};
+      if(c.sem&&!ehPendente(st))avisos.push(nome+' · '+a.nome+': '+c.sem+(c.sem===1?' observação sem status (não passa':' observações sem status (não passam')+' para o novo dia). Marque OK, Em andamento ou Atrasado.');
+      /* área ainda em Atenção/Crítico, mas todas as observações já estão OK: só o status iria para o novo dia */
+      if(ehPendente(st)&&!Object.keys(camposDaArea(r.data,a,inf)).length&&inf.ok)avisos.push(nome+' · '+a.nome+': todas as observações estão OK, mas a área continua em '+STATUS_TXT[st]+' e só o status vai para o novo dia. Se já resolveu, mude para OK.');
+    });
     if(mg.oee)oees.push(nome+': '+mg.oee.txt+'% ('+juntar(mg.oee.rodou)+')');
     if(mg.falta.length)avisos.push(nome+': '+juntar(mg.falta)+' sem OEE e sem marcar “Sem turno” (fica fora da média)');
   });
@@ -1620,8 +1800,8 @@ function prevFim(){
     el.appendChild(ul);
     if(nota){var n=document.createElement('p');n.className='nada';n.textContent=nota;el.appendChild(n)}
   }
-  bloco('Vai para o novo dia: áreas em Atenção ou Crítico',pend,'Nenhuma área em Atenção ou Crítico. O novo dia começa em branco.','',
-    'Passam o status, as opções marcadas e as observações. Não passam LLSW, os OEE dos turnos nem “sem representante”.');
+  bloco('Vai para o novo dia: itens em andamento ou atrasados e áreas em Atenção ou Crítico',pend,'Nada em aberto e nenhuma área em Atenção ou Crítico. O novo dia começa em branco.','',
+    'Passam as observações Em andamento e Atrasado (com a resposta), mesmo se a área estiver OK. Áreas em Atenção ou Crítico levam também o status, as opções marcadas e a observação geral. Observações OK ficam só no relatório do dia. Não passam LLSW, os OEE dos turnos nem “sem representante”.');
   bloco('OEE dia anterior do novo dia (média dos turnos que rodaram)',oees,'Nenhuma linha com OEE preenchido.');
   if(avisos.length)bloco('Confira antes de encerrar',avisos,'','falta');
 }
@@ -2120,9 +2300,12 @@ function alSugerir(row,sf){
   var d=row.data,pf=sf.replace(/_s$/,''),its=[];
   topicosDe(pf).forEach(function(it){
     if(it.leg||/^sem ocorr/i.test(it.r))return;
-    var v=d[it.k],cm=String(d[it.k+'_comment']||'').trim();
-    if(it.t==='check'&&v===true)its.push({r:it.r,c:cm});
-    else if(it.t==='simnao'&&v==='Sim')its.push({r:it.r.replace(/\?+\s*$/,''),c:cm});
+    if(!topicoAtivo(d,it))return;
+    /* v19: no alerta vão as observações ainda abertas (as OK já foram resolvidas), com a resposta */
+    var cm=obsDe(d,it.k).filter(function(e){return e.s!=='ok'}).map(function(e){
+      return e.t+(e.r?' — Resposta: '+e.r:'')+(e.s==='atrasado'?' [ATRASADO]':'');
+    }).join('\n');
+    its.push({r:it.t==='check'?it.r:it.r.replace(/\?+\s*$/,''),c:cm});
   });
   var obs=String(d[pf+'_c']||'').trim();
   var txt=its.map(function(i){return i.c?(its.length>1?i.r+': ':'')+i.c:''}).filter(Boolean);
