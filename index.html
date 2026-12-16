@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!--
-  PAINEL PROACT (versão independente, v19)
+  PAINEL PROACT (versão independente, v20)
   Funciona em qualquer hospedagem de arquivo estático (GitHub Pages, Netlify, Firebase Hosting).
   Antes de usar, cole abaixo a configuração do seu projeto Firebase (bloco PROACT_CONFIG).
 -->
@@ -142,7 +142,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 .st[data-s="ok"]{color:var(--ok);background:var(--ok-bg);border-color:transparent}
 .st[data-s="atencao"]{color:var(--warn);background:var(--warn-bg);border-color:transparent}
 .st[data-s="critico"]{color:var(--crit);background:var(--crit-bg);border-color:transparent}
-.st[data-s="sem_representante"]{color:#5c6470;background:#e9edf1;border-color:transparent;white-space:normal;text-align:left}
 
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fld label{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -229,7 +228,7 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(-
 .campos label{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .campos input{background:var(--field);border:1px solid var(--line);border-radius:5px;padding:9px 12px;min-width:0}
 .dica{color:var(--muted);font-size:13px}
-/* v15: tópicos, sem representante, meta de OEE, linhas recolhíveis e administrador */
+/* v15: tópicos, meta de OEE, linhas recolhíveis e administrador */
 .sync[data-k="noteam"] i{background:var(--crit)}
 .subtopics{margin-bottom:6px}
 .subhead{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
@@ -249,10 +248,6 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(-
 .llsw .subrow{padding-left:12px}
 .llsw .subrow-title{min-width:90px;font-weight:500}
 .legacy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px;background:var(--field)}
-.semrep{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 12px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer}
-.semrep input{margin:0;accent-color:var(--crit)}
-.semrep:has(input:checked){color:var(--crit);background:var(--crit-bg);border:1px solid var(--crit)}
-.area.semrep-on{box-shadow:inset 4px 0 0 var(--crit)}
 .oee[data-cor="ok"]{border-color:var(--ok)}
 .oee[data-cor="crit"]{border-color:var(--crit)}
 .oee-v input[data-cor="ok"]{color:var(--ok)}
@@ -273,7 +268,6 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(-
 .chip[data-s="ok"]{color:var(--ok);background:var(--ok-bg);border-color:transparent}
 .chip[data-s="atencao"]{color:var(--warn);background:var(--warn-bg);border-color:transparent}
 .chip[data-s="critico"]{color:var(--crit);background:var(--crit-bg);border-color:transparent}
-.chip-sr{color:var(--crit)}
 .mini{font:500 12px var(--font-mono);color:var(--muted)}
 .mini[data-cor="ok"]{color:var(--ok)}
 .mini[data-cor="crit"]{color:var(--crit)}
@@ -309,7 +303,35 @@ body.is-adm .oee-cfg-txt{display:none}
 .btn-al{display:inline-flex;align-items:center;gap:6px}
 .btn-al[data-n]:not([data-n="0"]){border-color:var(--crit);color:var(--crit)}
 .area-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
-.area-foot .semrep{margin-top:0}
+/* v20: farol de participação das áreas de suporte (3T, 1T e 2T) */
+.farol{margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.farol>summary{display:block;padding:0;cursor:pointer;list-style:none}
+.farol-sum{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:10px 14px;min-height:44px}
+.farol-t{grid-column:1;grid-row:1}
+.farol>summary::-webkit-details-marker{display:none}
+.farol-t{font:600 12px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.farol-res{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--field);color:var(--muted);font:600 12px var(--font-body);white-space:nowrap}
+.fchip i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.fchip[data-c="verde"]{background:var(--ok-bg);color:var(--ok)}
+.fchip[data-c="verde"] i{background:var(--ok)}
+.fchip[data-c="amarelo"]{background:var(--warn-bg);color:var(--warn)}
+.fchip[data-c="amarelo"] i{background:var(--warn)}
+.fchip[data-c="vermelho"]{background:var(--crit-bg);color:var(--crit)}
+.fchip[data-c="vermelho"] i{background:var(--crit)}
+.farol-seta{grid-column:2;grid-row:1;font:500 12px var(--font-body);color:var(--muted)}
+.farol-seta::after{content:"Ocultar"}
+.farol:not([open]) .farol-seta::after{content:"Mostrar"}
+.farol-g{display:grid;grid-template-columns:minmax(88px,1.25fr) repeat(3,minmax(0,1fr));gap:6px;padding:2px 14px 6px;align-items:center}
+.farol-c{text-align:center;font:700 13px var(--font-body);color:var(--muted);letter-spacing:.08em}
+.farol-a{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.fbtn{min-height:42px;padding:4px 6px;border:1px dashed var(--line);border-radius:6px;background:var(--field);color:var(--muted);font:600 13px var(--font-body);cursor:pointer}
+.fbtn[data-v="p"]{border:1px solid var(--ok);background:var(--ok-bg);color:var(--ok)}
+.fbtn[data-v="a"]{border:1px solid var(--crit);background:var(--crit-bg);color:var(--crit)}
+.fbtn:disabled{cursor:default;opacity:.7}
+.farol-dica{margin:0;padding:4px 14px 12px;font-size:12px;color:var(--muted)}
+@media (min-width:760px){.farol-sum{grid-template-columns:auto minmax(0,1fr) auto}.farol-res{grid-column:2;grid-row:1}.farol-seta{grid-column:3}}
+@media (max-width:420px){.fbtn{font-size:12px;padding:4px 2px}.farol-g{padding-left:10px;padding-right:10px}.farol-dica{padding-left:10px;padding-right:10px}}
 .al-btn{display:inline-flex;align-items:center;gap:6px;color:var(--crit);border-color:var(--crit);background:var(--surface)}
 .al-btn:hover{background:var(--crit-bg);border-color:var(--crit);filter:none}
 .al-faixa{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
@@ -437,6 +459,11 @@ window.PROACT_CONFIG={
       <button type="button" class="lnk" id="admSair" hidden>Sair do modo administrador</button>
       <span class="sync" id="sync" data-k="loading" role="status"><i></i><span id="syncTxt">Conectando…</span></span>
     </div>
+    <details class="farol" id="farol" open hidden>
+      <summary><div class="farol-sum"><span class="farol-t">Participação das áreas de suporte</span><span class="farol-res" id="farolRes"></span><span class="farol-seta" aria-hidden="true"></span></div></summary>
+      <div class="farol-g" id="farolGrid" role="group" aria-label="Participação das áreas de suporte por turno"></div>
+      <p class="farol-dica">Toque no turno de cada área para alternar: A validar, Presente ou Ausente. Quadros do alto: verde = todas presentes, vermelho = alguma ausente, amarelo = faltam validar.</p>
+    </details>
   </header>
 
   <form class="painel" id="acesso" hidden>
@@ -507,7 +534,7 @@ window.PROACT_CONFIG={
   </div>
 
   <div class="painel" id="areasBox" hidden>
-    <p><strong>Áreas do painel.</strong> Uma área nova aparece em todas as linhas, com status, itens de seleção, observação e a opção de sem representante, igual às demais. As áreas padrão não podem ser removidas.</p>
+    <p><strong>Áreas do painel.</strong> Uma área nova aparece em todas as linhas, com status, itens de seleção e observação, igual às demais, e também entra no farol de participação por turno. As áreas padrão não podem ser removidas.</p>
     <div class="arealist" id="areaLista"></div>
     <form class="campos" id="areaForm">
       <label for="areaNome">Nome da nova área</label>
@@ -526,19 +553,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v19 ·Versão independente com Firebase · Acesso por código da equipe</p>
-</div>
-
-<div class="modal" id="imgModal" hidden role="dialog" aria-modal="true" aria-label="Imagem do relatório">
-  <div class="modal-in">
-    <div class="modal-bar">
-      <button class="btn pri" type="button" id="imgSalvar">Compartilhar imagem</button>
-      <button class="btn" type="button" id="imgTxt">Copiar texto</button>
-      <button class="btn" type="button" id="imgClose">Fechar</button>
-    </div>
-    <p class="modal-tip">Toque em Compartilhar imagem para enviar pelo WhatsApp ou outro app. Se não abrir, toque e segure a imagem e escolha Salvar. O texto copiado pode ser colado direto no WhatsApp ou e-mail.</p>
-    <div class="modal-imgs" id="imgList"></div>
-  </div>
+  <p class="versao">Painel v20 ·Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -550,6 +565,19 @@ window.PROACT_CONFIG={
     </div>
     <p class="modal-tip" id="histTip"></p>
     <div class="hist" id="histLista"></div>
+  </div>
+</div>
+
+<!-- v20: a janela da imagem vem depois da do histórico (e antes da do texto) para abrir por cima delas -->
+<div class="modal" id="imgModal" hidden role="dialog" aria-modal="true" aria-label="Imagem do relatório">
+  <div class="modal-in">
+    <div class="modal-bar">
+      <button class="btn pri" type="button" id="imgSalvar">Compartilhar imagem</button>
+      <button class="btn" type="button" id="imgTxt">Copiar texto</button>
+      <button class="btn" type="button" id="imgClose">Fechar</button>
+    </div>
+    <p class="modal-tip">Toque em Compartilhar imagem para enviar pelo WhatsApp ou outro app. Se não abrir, toque e segure a imagem e escolha Salvar. O texto copiado pode ser colado direto no WhatsApp ou e-mail.</p>
+    <div class="modal-imgs" id="imgList"></div>
   </div>
 </div>
 
@@ -638,6 +666,7 @@ function todasAreas(areas){
   (areas||AREAS).forEach(function(a){l.push({sk:a.p+'_s',p:a.p,nome:a.nome,base:false,itens:a.itens||[]})});
   return l;
 }
+function areaNomeDe(sk,areas){var a=todasAreas(areas).filter(function(x){return x.sk===sk})[0];return a?a.nome:'Área'}
 function areaNome(sf){var a=todasAreas().filter(function(x){return x.sk===sf})[0];return a?a.nome:'Área'}
 function oeeNum(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?null:n}
 function metaDe(d){var n=oeeNum(d&&d.oee_meta);return(n!==null&&n>0&&n<=100)?n:META_OEE}
@@ -778,8 +807,7 @@ function oeeCfg(id){
 function area(nome,sf,body){
   var pf=sf.replace(/_s$/,''),cust=!AREA_BASE.some(function(a){return a[0]===sf});
   return '<div class="area" data-area="'+sf+'"><div class="area-h"><h2 class="area-nome'+(cust?' cust':'')+'">'+nome+'</h2><button type="button" class="st" data-sf="'+sf+'" data-s=""></button></div><div class="area-b"><div class="mig-tag" data-mig="'+pf+'_mig" hidden></div><div class="al-faixa" data-faixa="'+sf+'" hidden></div>'+body+
-    '<div class="area-foot"><label class="semrep"><input type="checkbox" data-semrep="'+pf+'_semrep"> '+SEMREP_TXT+'</label>'+
-    '<button type="button" class="btn sm al-btn wr" data-alerta="'+sf+'">'+ICON_SINO+'Enviar alerta</button></div></div></div>';
+    '<div class="area-foot"><button type="button" class="btn sm al-btn wr" data-alerta="'+sf+'">'+ICON_SINO+'Enviar alerta</button></div></div></div>';
 }
 function legacyWrap(k,inner){
   return '<div class="legacy" data-legacy="'+k+'" hidden>'+inner+'<button type="button" class="lnk" data-clear="'+k+'">Limpar registro antigo</button></div>';
@@ -976,8 +1004,8 @@ function resumoLinha(row){
   var bx=row.el.querySelector('[data-sum]');if(!bx)return;
   var d=row.data,h='',m=metaDe(d);
   todasAreas().forEach(function(a){
-    var s=stOf(d,a.sk),sr=semRep(d,a.sk),mg=!!fmtDia(d[a.p+'_mig'])&&ehPendente(s),ob=obsContar(d,a.p);
-    h+='<span class="chip" data-s="'+s+'">'+esc(a.nome)+(s?' · '+STATUS_TXT[s]:'')+(mg?' · <b class="chip-mig">dia anterior</b>':'')+(sr?' · <b class="chip-sr">sem representante</b>':'')+
+    var s=stOf(d,a.sk),mg=!!fmtDia(d[a.p+'_mig'])&&ehPendente(s),ob=obsContar(d,a.p);
+    h+='<span class="chip" data-s="'+s+'">'+esc(a.nome)+(s?' · '+STATUS_TXT[s]:'')+(mg?' · <b class="chip-mig">dia anterior</b>':'')+
       (ob.atrasado?' · <b class="chip-ob" data-c="atrasado">'+ob.atrasado+(ob.atrasado===1?' atrasado':' atrasados')+'</b>':'')+
       (ob.andamento?' · <b class="chip-ob" data-c="andamento">'+ob.andamento+' em andamento</b>':'')+'</span>';
   });
@@ -1002,10 +1030,6 @@ function apply(row){
   });
   row.el.querySelectorAll('[data-item]').forEach(function(x){
     var v=d[x.dataset.item];x.checked=x.type==='checkbox'?!!v:v===x.value;
-  });
-  row.el.querySelectorAll('[data-semrep]').forEach(function(x){
-    var sk=x.dataset.semrep.replace(/_semrep$/,'_s'),on=semRep(d,sk);
-    x.checked=on;var a=x.closest('.area');if(a)a.classList.toggle('semrep-on',on);
   });
   row.el.querySelectorAll('[data-sem]').forEach(function(x){x.checked=semTurno(d,x.dataset.sem)});
   visib(row);
@@ -1070,6 +1094,7 @@ function onMeta(m){
   var t=$('tema');if(t!==document.activeElement)t.value=meta.tema||'';
   var nm=+meta.migradas||0;
   $('diaInfo').textContent=meta.criadoEm?'Dia aberto em '+new Date(meta.criadoEm).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+hhmm(meta.criadoEm)+(nm?' · '+nm+(nm===1?' pendência':' pendências')+' do dia anterior':''):'';
+  farolPintar();
 }
 function onErr(){
   clearTimeout(loadT);setSync('error');
@@ -1077,9 +1102,97 @@ function onErr(){
 }
 function setRO(v){
   readOnly=v;document.body.classList.toggle('ro',v);
-  $('tema').readOnly=v;rows.forEach(function(r){lock(r.el)});
+  $('tema').readOnly=v;rows.forEach(function(r){lock(r.el)});farolPintar();
   if(v)setSync('ro');
 }
+
+/* ---------- v20: farol de participação das áreas de suporte (por dia e por turno) ----------
+   Fica no documento do dia, um campo por área e turno: pres_<área>_<turno> = 'p' (presente) ou 'a' (ausente).
+   Campo vazio = a validar. Entram todas as áreas, menos a Performance (que é a produção). */
+var PRES_TURNOS=[['3T','3t'],['1T','1t'],['2T','2t']];
+var PRES_ROT={'3t':'3º turno','1t':'1º turno','2t':'2º turno'};
+var PRES_TXT={p:'Presente',a:'Ausente','':'A validar'};
+var farolSig='';
+function presKey(p,t){return 'pres_'+p+'_'+t}
+function presVal(m,p,t){var v=m&&m[presKey(p,t)];return(v==='p'||v==='a')?v:''}
+function areasSuporte(areas){return todasAreas(areas).filter(function(a){return a.p!=='per'})}
+function presDe(m,areas){
+  var o={};
+  areasSuporte(areas).forEach(function(a){PRES_TURNOS.forEach(function(t){var v=presVal(m,a.p,t[1]);if(v)o[presKey(a.p,t[1])]=v})});
+  return o;
+}
+/* Resumo de um turno: cor do farol (vermelho: alguma ausência; verde: todas presentes; amarelo: faltam validar; cinza: nada validado) */
+function presTurno(m,areas,t){
+  var l=areasSuporte(areas),p=0,a=0,n=l.length;
+  l.forEach(function(x){var v=presVal(m,x.p,t);if(v==='p')p++;else if(v==='a')a++});
+  var c=a?'vermelho':(n&&p===n)?'verde':p?'amarelo':'';
+  var txt=a?a+(a===1?' ausente':' ausentes'):(n&&p===n)?'todas presentes':p?'faltam '+(n-p):'a validar';
+  return {n:n,p:p,a:a,falta:n-p-a,c:c,txt:txt};
+}
+function presTexto(sn){
+  var l=areasSuporte(sn.areas||[]),L=['Participação das áreas de suporte:'],aus=[];
+  l.forEach(function(a){
+    L.push(a.nome+': '+PRES_TURNOS.map(function(t){
+      var v=presVal(sn.pres,a.p,t[1]);
+      if(v==='a')aus.push(a.nome+' ('+t[0]+')');
+      return t[0]+' '+(v==='p'?'presente':v==='a'?'ausente':'a validar');
+    }).join(' · '));
+  });
+  if(aus.length)L.push('Ausências: '+aus.join(', '));
+  return L;
+}
+function presFaltam(m,areas){
+  var out=[];
+  PRES_TURNOS.forEach(function(t){
+    var f=areasSuporte(areas).filter(function(a){return !presVal(m,a.p,t[1])}).map(function(a){return a.nome});
+    if(f.length)out.push(t[0]+' ('+juntar(f)+')');
+  });
+  return out;
+}
+function farolMontar(l){
+  var h='<span></span>';
+  PRES_TURNOS.forEach(function(t){h+='<b class="farol-c" title="'+PRES_ROT[t[1]]+'">'+t[0]+'</b>'});
+  l.forEach(function(a){
+    h+='<div class="farol-a">'+esc(a.nome)+'</div>';
+    PRES_TURNOS.forEach(function(t){
+      h+='<button type="button" class="fbtn" data-pa="'+esc(a.p)+'" data-pt="'+t[1]+'" data-nome="'+esc(a.nome)+'"></button>';
+    });
+  });
+  $('farolGrid').innerHTML=h;
+}
+function farolPintar(){
+  var g=$('farolGrid');if(!g)return;
+  $('farol').hidden=!dayId;
+  var l=areasSuporte(),sig=l.map(function(a){return a.p+':'+a.nome}).join('|');
+  if(sig!==farolSig){farolSig=sig;farolMontar(l)}
+  g.querySelectorAll('.fbtn').forEach(function(b){
+    var v=presVal(meta,b.dataset.pa,b.dataset.pt);
+    b.dataset.v=v;b.textContent=PRES_TXT[v];
+    b.disabled=readOnly||!store||!dayId;
+    b.setAttribute('aria-label',b.dataset.nome+', '+PRES_ROT[b.dataset.pt]+': '+PRES_TXT[v]+'. Toque para alterar.');
+  });
+  var r='';
+  PRES_TURNOS.forEach(function(t){
+    var s=presTurno(meta,null,t[1]);
+    r+='<span class="fchip" data-c="'+s.c+'" title="'+PRES_ROT[t[1]]+': '+s.p+' presente(s), '+s.a+' ausente(s), '+s.falta+' a validar"><i></i>'+t[0]+' · '+s.txt+'</span>';
+  });
+  $('farolRes').innerHTML=r;
+}
+$('farolGrid').addEventListener('click',function(e){
+  var b=e.target.closest('.fbtn');if(!b||readOnly||!store||!dayId)return;
+  var k=presKey(b.dataset.pa,b.dataset.pt),cur=presVal(meta,b.dataset.pa,b.dataset.pt);
+  var nx=cur===''?'p':cur==='p'?'a':'';
+  meta[k]=nx;farolPintar();
+  var m={};m[k]=nx;setSync('saving');
+  store.setMeta(m).then(function(){done()},function(){
+    if(meta[k]===nx){meta[k]=cur;farolPintar()}
+    setSync('error');toast('Não foi possível salvar a participação. Tente de novo.');
+  });
+});
+(function(){
+  var f=$('farol');if(lsGet('proact-farol')==='0')f.removeAttribute('open');
+  f.addEventListener('toggle',function(){lsSet('proact-farol',f.open?'1':'0')});
+})();
 
 /* ---------- Dia atual: troca de dia quando alguém encerra ---------- */
 function abrirDia(id){
@@ -1087,7 +1200,7 @@ function abrirDia(id){
   daySubs.forEach(function(u){u()});daySubs=[];
   pend.forEach(function(s){clearTimeout(s.t)});pend.clear();
   rows.forEach(function(r){r.el.remove()});rows.clear();
-  loaded=false;meta={};dayId=id;
+  loaded=false;meta={};dayId=id;farolPintar();
   daySubs.push(col().orderBy('ordem').onSnapshot(function(s){
     onLines(s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o}),s.metadata.fromCache);
   },onErr));
@@ -1148,7 +1261,7 @@ function setAreas(l){
   if(j===areasJson)return;
   areasJson=j;AREAS=l;
   rows.forEach(function(r){var n=build(r.data.id);r.el.replaceWith(n);r.el=n;lock(n);apply(r)});
-  stats();renderAreasBox();
+  stats();renderAreasBox();farolPintar();
 }
 function observarAreas(){
   if(areasUnsub){areasUnsub();areasUnsub=null}
@@ -1215,13 +1328,6 @@ box.addEventListener('change',function(e){
  var row=rows.get(sec.dataset.id);if(!row)return;
  var patch={};
  if(t.dataset.metaset!==undefined){metaInput(t,true);return}
- if(t.dataset.semrep){
-   var fk=t.dataset.semrep,sk=fk.replace(/_semrep$/,'_s');
-   if(row.data[sk]==='sem_representante'){row.data[sk]='';patch[sk]=''}
-   row.data[fk]=t.checked;patch[fk]=t.checked;
-   apply(row);queueSave(sec.dataset.id,patch,100);
-   return;
- }
  if(t.dataset.sem){
    var tk=t.dataset.sem;
    row.data[tk]=t.checked;patch[tk]=t.checked;
@@ -1316,7 +1422,7 @@ box.addEventListener('click',function(e){
   }
   if(b.dataset.sf){
     var sf=b.dataset.sf,p={};
-    if(row.data[sf]==='sem_representante'){row.data[sf]='';p[sf]='';row.data[flagKey(sf)]=true;p[flagKey(sf)]=true}
+    if(row.data[sf]==='sem_representante'){row.data[sf]='';p[sf]=''}
     var cur=row.data[sf]||'';
     var nx=STATUS[(STATUS.indexOf(cur)+1)%STATUS.length];
     row.data[sf]=nx;p[sf]=nx;setSt(b,nx);stats();migMostrar(row);resumoLinha(row);
@@ -1372,7 +1478,7 @@ function linhasAtuais(){
 function snapAtual(turno){
   return {tipo:turno==='Atual'?'atual':turno==='Geral'?'geral':'turno',turno:turno,rotulo:TURNOS[turno]||turno,
     criadoEm:Date.now(),por:uid||'',dia:dayId,tema:$('tema').value||'',
-    areas:AREAS.map(function(a){return {p:a.p,nome:a.nome,itens:a.itens}}),linhas:linhasAtuais()};
+    areas:AREAS.map(function(a){return {p:a.p,nome:a.nome,itens:a.itens}}),pres:presDe(meta,AREAS),linhas:linhasAtuais()};
 }
 /* v19: o que está marcado em cada área, cada item com a lista das suas observações (texto, resposta e status). */
 function itensSel(d,prefix,areas){
@@ -1390,15 +1496,20 @@ function itensSel(d,prefix,areas){
   });
   return out;
 }
+/* Observação em andamento ou atrasada na área (mesmo que a área esteja OK): a área não pode sumir da imagem */
+function obsAberta(d,prefix,areas){
+  return itensSel(d,prefix,areas).some(function(x){return x.obs.some(function(e){return e.s==='andamento'||e.s==='atrasado'})});
+}
 function resumo(sn){
-  var areas=sn.areas||[];
+  var areas=sn.areas||[],leg=!sn.pres;
   var L=['Tema: '+(sn.tema||''),'Data: '+new Date(sn.criadoEm).toLocaleDateString('pt-BR')+' '+hhmm(sn.criadoEm),'Relatório: '+sn.rotulo];
+  if(sn.pres){L.push('');presTexto(sn).forEach(function(t){L.push(t)})}
   sn.linhas.forEach(function(d){
     var g=function(k){return (d[k]==null?'':String(d[k])).trim()};
     var m=metaDe(d);
     var pct=function(k){var v=g(k);return v?v+'%'+(oeeRot(v,m)?' ('+oeeRot(v,m)+')':''):''};
     var st=function(k){
-      var s=stOf(d,k);if(s)L.push('Status: '+STATUS_TXT[s]);if(semRep(d,k))L.push(SEMREP_TXT);
+      var s=stOf(d,k);if(s)L.push('Status: '+STATUS_TXT[s]);if(leg&&semRep(d,k))L.push(SEMREP_TXT);
       var mg=fmtDia(d[k.replace(/_s$/,'_mig')]);if(mg&&ehPendente(s))L.push('Pendência do dia anterior ('+mg+')');
     };
     var pt=function(vk,sk){return semTurno(d,sk)?'Sem turno':pct(vk)};
@@ -1470,7 +1581,7 @@ function wrapTxt(ctx,text,maxW){
 }
 
 /* Desenha (draw=true) ou apenas mede (draw=false) a ficha de uma linha. Retorna a altura. */
-function paintLinha(ctx,d,draw,areas){
+function paintLinha(ctx,d,draw,areas,leg){
   var y=0, CWD=IW-2*IM, RX=IM+ILBL, RW=CWD-ILBL, TX=RX+IPX, TW=RW-2*IPX;
   var F=IFS+'px '+FONT;
   var M=metaDe(d),MC=(M!==META_OEE);
@@ -1487,7 +1598,11 @@ function paintLinha(ctx,d,draw,areas){
   y+=74;
   rect(IM,y,CWD,4,IC.ink);y+=4;
 
-  function row(nome,sk,prefix,extraH,extraFn){
+  var omit=[];
+  /* v20: só a Performance e as áreas em Atenção/Crítico (ou com observação em aberto) entram na imagem */
+  function row(nome,sk,prefix,extraH,extraFn,sempre){
+    var s0=stOf(d,sk);
+    if(!sempre&&!ehPendente(s0)&&!obsAberta(d,prefix,areas)&&!(leg&&semRep(d,sk))){omit.push({n:areaNomeDe(sk,areas),s:s0});return}
     ctx.font=F;
     var mg=fmtDia(d[prefix+'_mig']);
     var paras=[];
@@ -1507,7 +1622,7 @@ function paintLinha(ctx,d,draw,areas){
       wrapTxt(ctx,p.t,TW-ix-(p.dot?26:0)).forEach(function(s,i){lines.push({s:s,x:ix,c:p.c,b:p.b,dot:!!p.dot&&i===0})});
     });
     ctx.font=F;
-    var s=stOf(d,sk), sr=semRep(d,sk);
+    var s=stOf(d,sk), sr=!!leg&&semRep(d,sk);
     ctx.font='700 24px '+FONT;
     var sl=wrapTxt(ctx,STATUS_TXT[s]||'Sem status',ILBL-IPX*2-26);
     var rl=sr?wrapTxt(ctx,SEMREP_TXT,ILBL-IPX*2-26):[];
@@ -1582,16 +1697,68 @@ function paintLinha(ctx,d,draw,areas){
       var mc=oeeCor(md.v,M);
       txt('MÉDIA DO DIA ('+juntar(md.rodou)+'): '+md.txt+'%',x,yy+h1+16+h2+16,'700 24px '+FONT,mc==='ok'?IC.ok:mc==='crit'?IC.crit:IC.ink);
     }
-  });
+  },true);
   row('MANUTENÇÃO','man_s','man');
   row('DEPÓSITO','dep_s','dep');
   (areas||[]).forEach(function(a){row(String(a.nome).toUpperCase(),a.p+'_s',a.p)});
+  if(omit.length){
+    var oks=omit.filter(function(o){return o.s==='ok'}).map(function(o){return o.n}),sems=omit.filter(function(o){return o.s!=='ok'}).map(function(o){return o.n}),nl=[];
+    ctx.font='22px '+FONT;
+    if(oks.length)wrapTxt(ctx,'Áreas OK (não detalhadas): '+oks.join(' · '),CWD).forEach(function(l){nl.push(l)});
+    if(sems.length)wrapTxt(ctx,'Sem status: '+sems.join(' · '),CWD).forEach(function(l){nl.push(l)});
+    if(draw)nl.forEach(function(l,i){txt(l,IM,y+14+i*30,'22px '+FONT,IC.mut)});
+    y+=nl.length*30+28;
+  }
   return y;
 }
 
 function toBlob(c){return new Promise(function(res){c.toBlob(res,'image/jpeg',0.92)})}
 function mkCanvas(h){var c=document.createElement('canvas');c.width=IW;c.height=h;var x=c.getContext('2d',{alpha:false});x.fillStyle=IC.bg;x.fillRect(0,0,IW,h);return [c,x]}
 function isoDe(ts){var t=new Date(ts);return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+
+/* v20: quadro de participação das áreas de suporte no alto da imagem (duas áreas por linha: nome e os turnos 3T, 1T, 2T) */
+var FARCOL={p:['#DFF1E6',IC.ok],a:['#F9DEDB',IC.crit]};
+function farolLayout(sn){var l=areasSuporte(sn.areas||[]);return {l:l,rows:Math.ceil(l.length/2)}}
+function alturaFarol(sn){var f=farolLayout(sn);return f.l.length?30+10+f.rows*46+16:0}
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+function iconeFarol(ctx,v,cx,cy,cor){
+  ctx.save();ctx.strokeStyle=cor;ctx.lineWidth=3.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);ctx.beginPath();
+  if(v==='p'){ctx.moveTo(cx-8,cy+1);ctx.lineTo(cx-2,cy+7);ctx.lineTo(cx+9,cy-7)}
+  else if(v==='a'){ctx.moveTo(cx-7,cy-7);ctx.lineTo(cx+7,cy+7);ctx.moveTo(cx+7,cy-7);ctx.lineTo(cx-7,cy+7)}
+  else{ctx.moveTo(cx-7,cy);ctx.lineTo(cx+7,cy)}
+  ctx.stroke();ctx.restore();
+}
+function pintarFarol(ctx,y0,sn){
+  var f=farolLayout(sn);if(!f.l.length)return;
+  ctx.textBaseline='top';
+  ctx.fillStyle=IC.mut;ctx.font='700 20px '+FONT;ctx.fillText('PARTICIPAÇÃO DAS ÁREAS DE SUPORTE',IM,y0+2);
+  var lg=[['p','Presente',IC.ok],['a','Ausente',IC.crit],['','A validar',IC.mut]],lx=IW-IM;
+  ctx.font='20px '+FONT;
+  for(var i=lg.length-1;i>=0;i--){
+    lx-=ctx.measureText(lg[i][1]).width;
+    ctx.fillStyle=IC.mut;ctx.fillText(lg[i][1],lx,y0+2);
+    iconeFarol(ctx,lg[i][0],lx-18,y0+13,lg[i][2]);
+    lx-=43;
+  }
+  var GW=484,GG=32,NW=150,CW=102,CG=8,CH=36,RH=46,top=y0+40;
+  f.l.forEach(function(a,i){
+    var gx=IM+(i%2)*(GW+GG),gy=top+Math.floor(i/2)*RH,nf=22,nm=a.nome;
+    ctx.font='700 '+nf+'px '+FONT;
+    while(nf>15&&ctx.measureText(nm).width>NW-10){nf--;ctx.font='700 '+nf+'px '+FONT}
+    if(ctx.measureText(nm).width>NW-10){while(nm.length>3&&ctx.measureText(nm+'…').width>NW-10)nm=nm.slice(0,-1);nm=nm.replace(/\s+$/,'')+'…'}
+    ctx.fillStyle=IC.ink;ctx.fillText(nm,gx,gy+CH/2-nf*0.58);
+    PRES_TURNOS.forEach(function(t,j){
+      var v=presVal(sn.pres,a.p,t[1]),x=gx+NW+j*(CW+CG),c=FARCOL[v]||[IC.fl,IC.mut];
+      rrect(ctx,x,gy,CW,CH,8);ctx.fillStyle=c[0];ctx.fill();
+      ctx.save();ctx.lineWidth=2;ctx.strokeStyle=v?c[1]:IC.ln;if(!v)ctx.setLineDash([6,4]);ctx.stroke();ctx.restore();
+      iconeFarol(ctx,v,x+24,gy+CH/2,c[1]);
+      ctx.fillStyle=c[1];ctx.font='700 20px '+FONT;ctx.fillText(t[0],x+46,gy+CH/2-11.5);
+    });
+  });
+}
 
 async function gerarImagens(sn){
   var tema=(sn.tema||'').trim().toUpperCase()||'REUNIÃO PROACT';
@@ -1600,12 +1767,12 @@ async function gerarImagens(sn){
   var list=sn.linhas||[];
   if(sn.por)nomes[sn.por]=sn.por;
   var sub=(sn.rotulo||'')+' · '+hhmm(sn.criadoEm)+(sn.por&&nomes[sn.por]?' · por '+nomes[sn.por]:'');
-  var HH=232, FH=70, GAP=36;
+  var FRH=sn.pres?alturaFarol(sn):0, HH=232+FRH, FH=70, GAP=36;
   var scratch=document.createElement('canvas').getContext('2d');
 
   var cards=list.map(function(d){
-    var h=Math.ceil(paintLinha(scratch,d,false,sn.areas||[]))+GAP;
-    var p=mkCanvas(h);paintLinha(p[1],d,true,sn.areas||[]);return p[0];
+    var h=Math.ceil(paintLinha(scratch,d,false,sn.areas||[],!sn.pres))+GAP;
+    var p=mkCanvas(h);paintLinha(p[1],d,true,sn.areas||[],!sn.pres);return p[0];
   });
   var pages=[],cur=[],curH=HH+FH;
   cards.forEach(function(c){
@@ -1628,6 +1795,7 @@ async function gerarImagens(sn){
       ctx.fillStyle=IC.mut;ctx.font='26px '+FONT;
       ctx.fillText(hoje+' · '+list.length+(list.length===1?' linha':' linhas'),IM,142);
       ctx.fillStyle=IC.acc;ctx.font='700 30px '+FONT;ctx.fillText(sub,IM,182);
+      if(FRH)pintarFarol(ctx,232,sn);
       y=HH;
       if(!list.length){ctx.fillStyle=IC.ink;ctx.font='28px '+FONT;ctx.fillText('Nenhuma linha cadastrada.',IM,y);y+=80}
     }
@@ -1717,7 +1885,7 @@ $('turnoBox').addEventListener('click',async function(e){
    Observação "OK": não passa (já foi resolvida; fica só no relatório do dia).
    Observação sem status: passa só se a área estiver em Atenção/Crítico (como na v18).
    Área em Atenção/Crítico leva também o status, as opções marcadas, as respostas "Sim" e a observação geral.
-   Não leva: LLSW, OEE e impactos (são medições do dia), respostas "Não" (são conferência do dia) nem "sem representante" (é presença do dia).
+   Não leva: LLSW, OEE e impactos (são medições do dia), respostas "Não" (são conferência do dia) nem o farol de participação (é presença do dia).
    info (opcional) recebe a contagem: atrasado, andamento, sem (levados) e ok (resolvidos, que ficam no dia). */
 function camposDaArea(d,a,info){
   var o={},p=a.p,pend=ehPendente(stOf(d,a.sk));
@@ -1792,6 +1960,8 @@ function prevFim(){
     if(mg.oee)oees.push(nome+': '+mg.oee.txt+'% ('+juntar(mg.oee.rodou)+')');
     if(mg.falta.length)avisos.push(nome+': '+juntar(mg.falta)+' sem OEE e sem marcar “Sem turno” (fica fora da média)');
   });
+  var fpf=presFaltam(meta,AREAS);
+  if(fpf.length)avisos.push('Farol de participação ainda sem validar: '+fpf.join('; ')+'.');
   function bloco(titulo,lista,vazio,cls,nota){
     var h=document.createElement('h3');h.textContent=titulo;el.appendChild(h);
     if(!lista.length){var p=document.createElement('p');p.className='nada';p.textContent=vazio;el.appendChild(p);return}
@@ -1801,7 +1971,7 @@ function prevFim(){
     if(nota){var n=document.createElement('p');n.className='nada';n.textContent=nota;el.appendChild(n)}
   }
   bloco('Vai para o novo dia: itens em andamento ou atrasados e áreas em Atenção ou Crítico',pend,'Nada em aberto e nenhuma área em Atenção ou Crítico. O novo dia começa em branco.','',
-    'Passam as observações Em andamento e Atrasado (com a resposta), mesmo se a área estiver OK. Áreas em Atenção ou Crítico levam também o status, as opções marcadas e a observação geral. Observações OK ficam só no relatório do dia. Não passam LLSW, os OEE dos turnos nem “sem representante”.');
+    'Passam as observações Em andamento e Atrasado (com a resposta), mesmo se a área estiver OK. Áreas em Atenção ou Crítico levam também o status, as opções marcadas e a observação geral. Observações OK ficam só no relatório do dia. Não passam LLSW nem os OEE dos turnos. O farol de participação recomeça em branco no novo dia.');
   bloco('OEE dia anterior do novo dia (média dos turnos que rodaram)',oees,'Nenhuma linha com OEE preenchido.');
   if(avisos.length)bloco('Confira antes de encerrar',avisos,'','falta');
 }
