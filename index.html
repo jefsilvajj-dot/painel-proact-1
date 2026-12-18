@@ -574,7 +574,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v24 · Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v25 · Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -1173,6 +1173,8 @@ function onLines(list,fromCache){
     if(box.children[i]!==row.el)box.insertBefore(row.el,box.children[i]||null);
     apply(row);
   });
+  // Ordenar pelo numero real da linha, independentemente do campo "ordem" do Firebase.
+  ordenarLinhasNaTela();
   pedirNomes(list);
   podarMin(ids,fromCache);stats();showEstado();
   if(focusNew&&rows.has(focusNew))focusRow(focusNew);
@@ -1541,7 +1543,7 @@ $('expandirTodas').addEventListener('click',function(){
 box.addEventListener('focusout',function(e){
   var sec=e.target.closest&&e.target.closest('.linha');if(!sec)return;
   var id=sec.dataset.id,row=rows.get(id);
-  if(row)setTimeout(function(){if(rows.get(id)===row)apply(row)},0);
+  if(row)setTimeout(function(){if(rows.get(id)===row){apply(row);if(e.target.dataset&&e.target.dataset.f==='linha')ordenarLinhasNaTela()}},0);
 });
 $('tema').addEventListener('input',function(){
   if(readOnly||!store)return;
