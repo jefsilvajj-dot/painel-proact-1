@@ -574,7 +574,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v25 · Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v26 · Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -1068,7 +1068,7 @@ function aplicarAreas(row){
   var d=row.data;
   row.el.querySelectorAll('.area').forEach(function(el){el.hidden=areaOff(d,el.dataset.area.replace(/_s$/,''))});
   var bx=row.el.querySelector('[data-areaschips]');if(!bx)return;
-  var l=areasSuporte(),sig=l.map(function(a){return a.p+':'+a.nome}).join('|');
+  var l=areasConfiguraveis(),sig=l.map(function(a){return a.p+':'+a.nome}).join('|');
   if(bx.dataset.sig!==sig){
     bx.dataset.sig=sig;bx.textContent='';
     l.forEach(function(a){var b=document.createElement('button');b.type='button';b.className='atg';b.dataset.areatg=a.p;bx.appendChild(b)});
