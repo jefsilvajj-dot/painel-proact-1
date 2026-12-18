@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!--
-  PAINEL PROACT (versão independente, v22)
+  PAINEL PROACT (versão independente, v23)
   Funciona em qualquer hospedagem de arquivo estático (GitHub Pages, Netlify, Firebase Hosting).
   Antes de usar, cole abaixo a configuração do seu projeto Firebase (bloco PROACT_CONFIG).
 -->
@@ -574,7 +574,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v22 ·Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v23 ·Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -692,7 +692,7 @@ function flagKey(sk){return sk.replace(/_s$/,'_semrep')}
 function semRep(d,sk){return !!d[flagKey(sk)]||d[sk]==='sem_representante'}
 /* v21: áreas de suporte de cada linha. Linha sem nenhuma marcação tem todas as áreas. A Performance é sempre da linha.
    O que foi preenchido numa área tirada continua guardado (campo da área não é apagado); só deixa de aparecer, de contar e de passar para o novo dia. */
-function areaOff(d,p){return p!=='per'&&!!d&&d['off_'+p]===true}
+function areaOff(d,p){return !!d&&d['off_'+p]===true}
 function areaTemDados(d,p){
   var pre=p+'_';
   for(var k in d){
@@ -1150,6 +1150,15 @@ function focusRow(id){
   row.el.scrollIntoView({behavior:rd?'auto':'smooth',block:'start'});
   var t=row.el.querySelector('textarea');if(t)t.focus({preventScroll:true});
 }
+ function compararLinhas(a,b){
+   var x=String(a==null?'':a).trim(),y=String(b==null?'':b).trim();
+   var nx=/^(?:[a-zA-Z]+\s*)?(\d+)$/.exec(x),ny=/^(?:[a-zA-Z]+\s*)?(\d+)$/.exec(y);
+   if(nx&&ny)return Number(nx[1])-Number(ny[1]);
+   return x.localeCompare(y,'pt-BR',{numeric:true,sensitivity:'base'});
+ }
+ function ordenarLinhasNaTela(){
+   Array.from(rows.values()).sort(function(a,b){return compararLinhas(a.data.linha,b.data.linha)||String(a.data.id).localeCompare(String(b.data.id))}).forEach(function(r){box.appendChild(r.el)});
+ }
 function onLines(list,fromCache){
   var first=!loaded;
   if(!fromCache){loaded=true;clearTimeout(loadT);if(!anyPending())done()}
@@ -1195,6 +1204,7 @@ var farolSig='';
 function presKey(p,t){return 'pres_'+p+'_'+t}
 function presVal(m,p,t){var v=m&&m[presKey(p,t)];return(v==='p'||v==='a')?v:''}
 function areasSuporte(areas){return todasAreas(areas).filter(function(a){return a.p!=='per'})}
+ function areasConfiguraveis(){return todasAreas()}
 function presDe(m,areas){
   var o={};
   areasSuporte(areas).forEach(function(a){PRES_TURNOS.forEach(function(t){var v=presVal(m,a.p,t[1]);if(v)o[presKey(a.p,t[1])]=v})});
