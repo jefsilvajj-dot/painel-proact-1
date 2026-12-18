@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!--
-  PAINEL PROACT (versão independente, v20)
+  PAINEL PROACT (versão independente, v22)
   Funciona em qualquer hospedagem de arquivo estático (GitHub Pages, Netlify, Firebase Hosting).
   Antes de usar, cole abaixo a configuração do seu projeto Firebase (bloco PROACT_CONFIG).
 -->
@@ -211,6 +211,15 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(-
 .modal-tip{margin:10px 0;color:var(--muted);font-size:13px}
 .modal-imgs{display:flex;flex-direction:column;gap:16px;align-items:center}
 .modal-imgs img{display:block;width:100%;max-width:720px;border:1px solid var(--line);background:#fff;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+/* v22: dashboards por área, abaixo da imagem geral */
+.dash-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 0;padding-top:16px;border-top:2px solid var(--line)}
+.dash-bar h2{margin:0;font-size:18px;flex:1 1 auto}
+.dash-list{gap:28px}
+.dash-fig{width:100%;max-width:720px;margin:0}
+.dash-fig figcaption{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 8px}
+.dash-fig figcaption b{font-size:16px}
+.dash-sub{flex:1 1 160px;color:var(--muted);font-size:13px}
+.dash-fig img+img{margin-top:12px}
 .modal textarea{height:60vh;overflow:auto;resize:none;background:var(--surface);border:1px solid var(--line);font:13px/1.5 var(--font-mono)}
 .sel{flex:1 1 200px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:9px 10px}
 .hist{display:flex;flex-direction:column;gap:10px}
@@ -262,6 +271,18 @@ textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(-
 .linha.min .linha-h{border-bottom:0}
 .linha-sum{display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px 14px}
 .linha.min .linha-sum{display:flex}
+/* v21: faixa do administrador com as áreas de suporte de cada linha (✓ aparece, + fica de fora) */
+.area[hidden]{display:none!important}
+.linha-areas{display:none;padding:12px 18px;border-bottom:1px dashed var(--line);background:var(--field)}
+body.is-adm .linha-areas{display:block}
+.linha.min .linha-areas{display:none!important}
+.linha-areas-t{margin:0 0 8px;font:600 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.linha-areas-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;align-items:start}
+.linha-areas-n{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.atg{min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid var(--ok);background:var(--ok-bg);color:var(--ok);font:600 14px/1.2 var(--font-body);text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.atg[aria-pressed="false"]{border:1.5px dashed var(--muted);background:transparent;color:var(--muted);font-weight:500}
+.atg.armed{border:1.5px solid var(--crit);background:var(--crit-bg);color:var(--crit);font-weight:700}
+.atg:disabled{opacity:.55;cursor:default}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--muted);font:600 12px var(--font-body)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .chip[data-s=""]::before{background:transparent;border:1.5px solid currentColor}
@@ -534,7 +555,7 @@ window.PROACT_CONFIG={
   </div>
 
   <div class="painel" id="areasBox" hidden>
-    <p><strong>Áreas do painel.</strong> Uma área nova aparece em todas as linhas, com status, itens de seleção e observação, igual às demais, e também entra no farol de participação por turno. As áreas padrão não podem ser removidas.</p>
+    <p><strong>Áreas do painel.</strong> Uma área nova aparece em todas as linhas, com status, itens de seleção e observação, igual às demais, e também entra no farol de participação por turno. As áreas padrão não podem ser removidas. Para tirar ou recolocar uma área em uma linha específica, use a faixa “Áreas de suporte desta linha” dentro da ficha da linha (aparece no modo administrador).</p>
     <div class="arealist" id="areaLista"></div>
     <form class="campos" id="areaForm">
       <label for="areaNome">Nome da nova área</label>
@@ -553,7 +574,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v20 ·Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v22 ·Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -578,6 +599,14 @@ window.PROACT_CONFIG={
     </div>
     <p class="modal-tip">Toque em Compartilhar imagem para enviar pelo WhatsApp ou outro app. Se não abrir, toque e segure a imagem e escolha Salvar. O texto copiado pode ser colado direto no WhatsApp ou e-mail.</p>
     <div class="modal-imgs" id="imgList"></div>
+    <section id="dashBox" hidden aria-labelledby="dashTit">
+      <div class="dash-bar">
+        <h2 id="dashTit">Dashboards por área</h2>
+        <button class="btn" type="button" id="dashTodos" hidden>Compartilhar todos</button>
+      </div>
+      <p class="modal-tip" id="dashTip"></p>
+      <div class="modal-imgs dash-list" id="dashList"></div>
+    </section>
   </div>
 </div>
 
@@ -661,6 +690,18 @@ function semAcento(s){return String(s).toLowerCase().normalize('NFD').replace(/[
 function stOf(d,sk){var v=d[sk]||'';return v==='sem_representante'?'':v}
 function flagKey(sk){return sk.replace(/_s$/,'_semrep')}
 function semRep(d,sk){return !!d[flagKey(sk)]||d[sk]==='sem_representante'}
+/* v21: áreas de suporte de cada linha. Linha sem nenhuma marcação tem todas as áreas. A Performance é sempre da linha.
+   O que foi preenchido numa área tirada continua guardado (campo da área não é apagado); só deixa de aparecer, de contar e de passar para o novo dia. */
+function areaOff(d,p){return p!=='per'&&!!d&&d['off_'+p]===true}
+function areaTemDados(d,p){
+  var pre=p+'_';
+  for(var k in d){
+    if(k.indexOf(pre)!==0||/_open$/.test(k))continue;
+    var v=d[k];
+    if(v===true||(typeof v==='number'&&v>0)||(typeof v==='string'&&v.trim()))return true;
+  }
+  return false;
+}
 function todasAreas(areas){
   var l=AREA_BASE.map(function(a){return {sk:a[0],p:a[0].replace(/_s$/,''),nome:a[1],base:true,itens:[]}});
   (areas||AREAS).forEach(function(a){l.push({sk:a.p+'_s',p:a.p,nome:a.nome,base:false,itens:a.itens||[]})});
@@ -855,6 +896,8 @@ function build(id){
     '<input class="linha-num" id="'+id+'-linha" data-f="linha" maxlength="8" autocomplete="off" placeholder="—"></div>'+
     '<span class="linha-meta"></span><button type="button" class="btn rm" data-rm="1">Remover linha</button></header>'+
     '<div class="linha-sum" data-sum="1"></div>'+
+    '<div class="linha-areas" data-areaspanel="1"><div class="linha-areas-t">Áreas de suporte desta linha</div><div class="linha-areas-c" data-areaschips="1"></div>'+
+    '<p class="linha-areas-n">✓ aparece nesta linha · + fica de fora. Só o administrador altera. O que já foi preenchido numa área tirada fica guardado e volta se você recolocar a área.</p></div>'+
     area('Segurança','seg_s',detalhes(id,'seg','seg_c'))+
     area('Qualidade','qua_s',detalhes(id,'qua','qua_c'))+
     area('Performance','per_s',detalhes(id,'per','per_c')+oeeCfg(id)+'<div class="perf">'+
@@ -1004,6 +1047,7 @@ function resumoLinha(row){
   var bx=row.el.querySelector('[data-sum]');if(!bx)return;
   var d=row.data,h='',m=metaDe(d);
   todasAreas().forEach(function(a){
+    if(areaOff(d,a.p))return;
     var s=stOf(d,a.sk),mg=!!fmtDia(d[a.p+'_mig'])&&ehPendente(s),ob=obsContar(d,a.p);
     h+='<span class="chip" data-s="'+s+'">'+esc(a.nome)+(s?' · '+STATUS_TXT[s]:'')+(mg?' · <b class="chip-mig">dia anterior</b>':'')+
       (ob.atrasado?' · <b class="chip-ob" data-c="atrasado">'+ob.atrasado+(ob.atrasado===1?' atrasado':' atrasados')+'</b>':'')+
@@ -1018,6 +1062,41 @@ function resumoLinha(row){
   if(md.n&&(md.n>1||md.sem.length))h+='<span class="mini" data-cor="'+oeeCor(md.v,m)+'">média '+md.txt+'%</span>';
   if(m!==META_OEE)h+='<span class="mini mini-meta" data-cor="">meta '+fmtMeta(m)+'%</span>';
   bx.innerHTML=h;
+}
+/* v21: mostra só as áreas que valem para a linha e atualiza os botões da faixa do administrador */
+function aplicarAreas(row){
+  var d=row.data;
+  row.el.querySelectorAll('.area').forEach(function(el){el.hidden=areaOff(d,el.dataset.area.replace(/_s$/,''))});
+  var bx=row.el.querySelector('[data-areaschips]');if(!bx)return;
+  var l=areasSuporte(),sig=l.map(function(a){return a.p+':'+a.nome}).join('|');
+  if(bx.dataset.sig!==sig){
+    bx.dataset.sig=sig;bx.textContent='';
+    l.forEach(function(a){var b=document.createElement('button');b.type='button';b.className='atg';b.dataset.areatg=a.p;bx.appendChild(b)});
+  }
+  [].forEach.call(bx.children,function(b){
+    var p=b.dataset.areatg,a=l.filter(function(x){return x.p===p})[0];if(!a)return;
+    var off=areaOff(d,p);
+    b.setAttribute('aria-pressed',String(!off));
+    b.setAttribute('aria-label',a.nome+(off?': fora desta linha. Toque para colocar.':': nesta linha. Toque para tirar.'));
+    b.disabled=readOnly;
+    if(!b.dataset.armed)b.textContent=(off?'+ ':'✓ ')+a.nome;
+  });
+}
+/* Tira ou recoloca uma área na linha. Se a área já tem coisa preenchida, o primeiro toque só pede confirmação. */
+function areaAlternar(row,b){
+  if(!isAdmin()||readOnly)return;
+  var p=b.dataset.areatg,d=row.data,off=areaOff(d,p),id=row.el.dataset.id;
+  if(!off&&areaTemDados(d,p)&&!b.dataset.armed){
+    b.dataset.armed='1';b.classList.add('armed');b.textContent='Tirar da linha? Toque de novo';
+    clearTimeout(b._t);b._t=setTimeout(function(){b.dataset.armed='';b.classList.remove('armed');aplicarAreas(row)},4000);
+    return;
+  }
+  clearTimeout(b._t);b.dataset.armed='';b.classList.remove('armed');
+  var k='off_'+p,v=!off,pt={};
+  d[k]=v;pt[k]=v;
+  aplicarAreas(row);resumoLinha(row);stats();
+  queueSave(id,pt,50);
+  toast('Linha '+(String(d.linha||'').trim()||'sem número')+': '+areaNomeDe(p+'_s')+(v?' saiu da linha.':' voltou para a linha.'));
 }
 function apply(row){
   var d=row.data;
@@ -1042,18 +1121,18 @@ function apply(row){
   row.el.querySelectorAll('[data-sf]').forEach(function(b){setSt(b,stOf(d,b.dataset.sf))});
   migMostrar(row);
   pintarOee(row);
+  aplicarAreas(row);
   resumoLinha(row);
   var m=row.el.querySelector('.linha-meta');if(m)m.textContent=metaTxt(d);
   alFaixas(row);
 }
 function lock(el){
   el.querySelectorAll('textarea,input').forEach(function(x){x.readOnly=readOnly});
-  el.querySelectorAll('input[type=checkbox],input[type=radio],button[data-comment],button[data-clear],button[data-obsst],button[data-obsadd],button[data-obsrm]').forEach(function(x){x.disabled=readOnly});
+  el.querySelectorAll('input[type=checkbox],input[type=radio],button[data-comment],button[data-clear],button[data-obsst],button[data-obsadd],button[data-obsrm],button[data-areatg]').forEach(function(x){x.disabled=readOnly});
 }
 function stats(){
-  var c={ok:0,atencao:0,critico:0};
-  var ks=todasAreas().map(function(a){return a.sk});
-  rows.forEach(function(r){ks.forEach(function(k){var v=stOf(r.data,k);if(c[v]!==undefined)c[v]++})});
+  var c={ok:0,atencao:0,critico:0},as=todasAreas();
+  rows.forEach(function(r){as.forEach(function(a){if(areaOff(r.data,a.p))return;var v=stOf(r.data,a.sk);if(c[v]!==undefined)c[v]++})});
   $('nLinhas').textContent=rows.size;$('nOk').textContent=c.ok;$('nAt').textContent=c.atencao;$('nCr').textContent=c.critico;
 }
 function showEstado(){
@@ -1367,6 +1446,7 @@ box.addEventListener('click',function(e){
   if(b.dataset.toggle){alternarLinha(row);return}
   if(b.dataset.alabrir){alAbrirCentral(b.dataset.alabrir);return}
   if(readOnly)return;
+  if(b.dataset.areatg){areaAlternar(row,b);return}
   if(b.dataset.alerta){alAbrirForm({sf:b.dataset.alerta,linha:String(row.data.linha||'').trim(),row:row});return}
   if(b.dataset.clear){
     var ck=b.dataset.clear,nv=(typeof row.data[ck]==='boolean')?false:'',pc={};
@@ -1526,9 +1606,11 @@ function resumo(sn){
         });
       });
     };
-    L.push('','Linha: '+g('linha'),'','Segurança:');st('seg_s');subt('seg');
-    if(g('seg_c'))L.push('Comentário: '+g('seg_c'));L.push('','Qualidade:');st('qua_s');subt('qua');
-    if(g('qua_c'))L.push('Comentário: '+g('qua_c'));L.push('','Performance');st('per_s');subt('per');if(g('per_c'))L.push('Comentário: '+g('per_c'));
+    var on=function(p){return !areaOff(d,p)};
+    L.push('','Linha: '+g('linha'));
+    if(on('seg')){L.push('','Segurança:');st('seg_s');subt('seg');if(g('seg_c'))L.push('Comentário: '+g('seg_c'))}
+    if(on('qua')){L.push('','Qualidade:');st('qua_s');subt('qua');if(g('qua_c'))L.push('Comentário: '+g('qua_c'))}
+    L.push('','Performance');st('per_s');subt('per');if(g('per_c'))L.push('Comentário: '+g('per_c'));
     if(m!==META_OEE)L.push('Meta de OEE: '+fmtMeta(m)+'%');
     var md=oeeMedia(d);
     L.push('Oee dia anterior: '+pct('oee_ant')+(g('oee_ant_info')?' — '+g('oee_ant_info'):''),
@@ -1536,10 +1618,10 @@ function resumo(sn){
       'Oee 1T: '+pt('oee1_v','oee1_sem'),'Impactos: '+g('oee1_i'),
       'Oee 2T: '+pt('oee2_v','oee2_sem'),'Impactos: '+g('oee2_i'));
     if(md.n)L.push('Média do dia ('+juntar(md.rodou)+'): '+md.txt+'%'+(oeeRot(md.v,m)?' ('+oeeRot(md.v,m)+')':''));
-    L.push('','Manutenção');st('man_s');
-    subt('man');if(g('man_c'))L.push('Comentário: '+g('man_c'));L.push('','Depósito');st('dep_s');subt('dep');
-    if(g('dep_c'))L.push('Comentário: '+g('dep_c'));
+    if(on('man')){L.push('','Manutenção');st('man_s');subt('man');if(g('man_c'))L.push('Comentário: '+g('man_c'))}
+    if(on('dep')){L.push('','Depósito');st('dep_s');subt('dep');if(g('dep_c'))L.push('Comentário: '+g('dep_c'))}
     areas.forEach(function(a){
+      if(!on(a.p))return;
       L.push('',a.nome);st(a.p+'_s');subt(a.p);
       if(g(a.p+'_c'))L.push('Comentário: '+g(a.p+'_c'));
     });
@@ -1560,7 +1642,7 @@ var IW=1080, IM=40, ILBL=250, IPX=24, IPY=22, IFS=27, ILH=38, MAXH=9000;
 var FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 var IC={ink:'#15201C',mut:'#5A6A63',ln:'#D2DAD6',fl:'#F1F4F2',bg:'#FFFFFF',acc:'#1B5E8A',ok:'#1E7A4B',crit:'#B3261E'};
 var SCOL={'':'#5A6A63',ok:'#1E7A4B',atencao:'#A86200',critico:'#B3261E',sem_representante:'#5c6470'};
-var imgFiles=[], imgUrls=[], imgSnap=null;
+var imgFiles=[], imgUrls=[], imgSnap=null, dashItens=[];
 
 function wrapTxt(ctx,text,maxW){
   var out=[];
@@ -1601,6 +1683,7 @@ function paintLinha(ctx,d,draw,areas,leg){
   var omit=[];
   /* v20: só a Performance e as áreas em Atenção/Crítico (ou com observação em aberto) entram na imagem */
   function row(nome,sk,prefix,extraH,extraFn,sempre){
+    if(!sempre&&areaOff(d,prefix))return; /* v21: área tirada desta linha pelo administrador: não entra nem na frase das áreas OK */
     var s0=stOf(d,sk);
     if(!sempre&&!ehPendente(s0)&&!obsAberta(d,prefix,areas)&&!(leg&&semRep(d,sk))){omit.push({n:areaNomeDe(sk,areas),s:s0});return}
     ctx.font=F;
@@ -1814,30 +1897,421 @@ async function gerarImagens(sn){
   return files;
 }
 
-function abrirModal(files){
+/* ---------- v22: dashboard em imagem de cada área com linha em Crítico ou Atenção ----------
+   A imagem geral (gerarImagens) continua exatamente como era. Aqui cada área que tem ao menos uma linha em Crítico ou Atenção
+   ganha uma imagem própria: indicadores, situação de todas as linhas da área, detalhe das linhas com problema e, na Performance, o OEE.
+   Linha que o administrador tirou da área (off_<área>) não entra, como nos demais relatórios. */
+var DTINT={critico:'#F9DEDB',atencao:'#FBEBD0',ok:'#DFF1E6','':'#F1F4F2'};
+var DSTAT={critico:'CRÍTICO',atencao:'ATENÇÃO',ok:'OK','':'SEM STATUS'};
+function dFont(w,s){return (w?w+' ':'')+s+'px '+FONT}
+function dTxt(ctx,draw,s,x,y,font,color){if(!draw)return;ctx.font=font;ctx.fillStyle=color;ctx.textBaseline='top';ctx.fillText(s,x,y)}
+function dFit(ctx,s,font,w){
+  ctx.font=font;if(ctx.measureText(s).width<=w)return s;
+  while(s.length>3&&ctx.measureText(s+'…').width>w)s=s.slice(0,-1);
+  return s.replace(/\s+$/,'')+'…';
+}
+/* retângulo arredondado com fundo, filete e faixa de cor à esquerda */
+function dBloco(ctx,x,y,w,h,r,bg,bar,barC,ln){
+  ctx.save();rrect(ctx,x,y,w,h,r);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);ctx.restore();
+  if(ln){ctx.save();rrect(ctx,x,y,w,h,r);ctx.lineWidth=2;ctx.strokeStyle=ln;ctx.stroke();ctx.restore()}
+  if(bar){ctx.save();rrect(ctx,x,y,w,h,r);ctx.clip();ctx.fillStyle=barC;ctx.fillRect(x,y,bar,h);ctx.restore()}
+}
+/* Números de uma área: linhas por situação, observações por status e quais linhas entram no detalhe. */
+function dashDados(sn,a){
+  var areas=sn.areas||[],leg=!sn.pres;
+  var r={a:a,ls:[],n:{critico:0,atencao:0,ok:0,sem:0},ob:{t:0,atrasado:0,andamento:0,ok:0,sem:0},grp:{critico:[],atencao:[],semrep:[],aberta:[]}};
+  (sn.linhas||[]).forEach(function(d){
+    if(areaOff(d,a.p))return;
+    var s=stOf(d,a.sk),sr=!!leg&&semRep(d,a.sk),ab=false,x={d:d,s:s,sr:sr};
+    r.ls.push(x);
+    r.n[s==='critico'?'critico':s==='atencao'?'atencao':s==='ok'?'ok':'sem']++;
+    itensSel(d,a.p,areas).forEach(function(it){it.obs.forEach(function(e){
+      r.ob.t++;
+      if(e.s==='atrasado'){r.ob.atrasado++;ab=true}
+      else if(e.s==='andamento'){r.ob.andamento++;ab=true}
+      else if(e.s==='ok')r.ob.ok++;
+      else r.ob.sem++;
+    })});
+    if(s==='critico')r.grp.critico.push(x);
+    else if(s==='atencao')r.grp.atencao.push(x);
+    else if(sr)r.grp.semrep.push(x);
+    else if(ab)r.grp.aberta.push(x);
+  });
+  return r;
+}
+/* Áreas que ganham dashboard: as que têm ao menos uma linha em Crítico ou Atenção (as com crítico vêm primeiro). */
+function dashAreas(sn){
+  var out=[];
+  todasAreas(sn.areas||[]).forEach(function(a,i){
+    var r=dashDados(sn,a);
+    if(r.n.critico+r.n.atencao>0){r.ord=i;out.push(r)}
+  });
+  out.sort(function(x,y){return ((y.n.critico>0?1:0)-(x.n.critico>0?1:0))||(x.ord-y.ord)});
+  return out;
+}
+function dashResumo(r){
+  var p=[];
+  if(r.n.critico)p.push(r.n.critico+(r.n.critico===1?' linha crítica':' linhas críticas'));
+  if(r.n.atencao)p.push(r.n.atencao+(r.n.atencao===1?' linha em atenção':' linhas em atenção'));
+  return p.join(' · ');
+}
+function dashInfo(sn){
+  var hoje=new Date(sn.criadoEm).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  hoje=hoje.charAt(0).toUpperCase()+hoje.slice(1);
+  return {
+    tema:(sn.tema||'').trim().toUpperCase()||'REUNIÃO PROACT',hoje:hoje,
+    sub:(sn.rotulo||'')+' · '+hhmm(sn.criadoEm)+(sn.por&&nomes[sn.por]?' · por '+nomes[sn.por]:''),
+    date:isoDe(sn.criadoEm),code:String(sn.turno||'Rel').replace(/[^A-Za-z0-9]/g,'')
+  };
+}
+
+/* Gráfico de barras do OEE do dia (média dos turnos que rodaram) por linha, só no dashboard da Performance. */
+function paintDashOee(ctx,draw,r,y0){
+  var CWD=IW-2*IM,y=y0,BX0=IM+160,BWID=470,RH=54,BH=22;
+  var rows=r.ls.map(function(x){var md=oeeMedia(x.d);return {d:x.d,md:md,m:metaDe(x.d),c:md.n?oeeCor(md.v,metaDe(x.d)):''}});
+  var iguais=rows.every(function(o){return o.m===rows[0].m});
+  dTxt(ctx,draw,'OEE DO DIA POR LINHA',IM,y,dFont(700,20),IC.mut);
+  ctx.font=dFont(700,20);
+  dTxt(ctx,draw,'média dos turnos que rodaram',IM+Math.ceil(ctx.measureText('OEE DO DIA POR LINHA').width)+18,y,dFont(0,20),IC.mut);
+  y+=36;
+  if(iguais){
+    dTxt(ctx,draw,'meta '+fmtMeta(rows[0].m)+'%',BX0+rows[0].m/100*BWID-34,y,dFont(700,20),IC.mut);
+    y+=28;
+  }
+  var yTop=y;
+  rows.forEach(function(o,i){
+    var ry=y+i*RH,by=ry+(RH-BH)/2,sem=o.md.n===0&&o.md.sem.length===OEE_TURNOS.length;
+    dTxt(ctx,draw,('Linha '+(String(o.d.linha||'').trim()||'—')),IM,ry+13,dFont(700,24),IC.ink);
+    if(!draw)return;
+    ctx.fillStyle='#E6ECE8';rrect(ctx,BX0,by,BWID,BH,4);ctx.fill();
+    if(o.md.n){
+      var w=Math.max(6,Math.min(100,o.md.v)/100*BWID);
+      ctx.fillStyle=o.c==='ok'?IC.ok:IC.crit;
+      /* ponta da barra arredondada, base reta */
+      ctx.beginPath();ctx.moveTo(BX0,by);ctx.lineTo(BX0+w-4,by);ctx.arcTo(BX0+w,by,BX0+w,by+4,4);ctx.lineTo(BX0+w,by+BH-4);ctx.arcTo(BX0+w,by+BH,BX0+w-4,by+BH,4);ctx.lineTo(BX0,by+BH);ctx.closePath();ctx.fill();
+    }
+    if(!iguais){ctx.fillStyle=IC.ink;ctx.fillRect(BX0+o.m/100*BWID-1.5,by-7,3,BH+14)}
+    var vx=BX0+BWID+18;
+    if(o.md.n){
+      dTxt(ctx,draw,o.md.txt+'%',vx,ry+10,dFont(700,30),IC.ink);
+      iconeFarol(ctx,o.c==='ok'?'p':'a',vx+128,ry+RH/2,o.c==='ok'?IC.ok:IC.crit);
+      dTxt(ctx,draw,oeeRot(o.md.v,o.m),vx+150,ry+16,dFont(700,20),IC.ink);
+    }else{
+      dTxt(ctx,draw,'—',vx,ry+10,dFont(700,30),IC.mut);
+      dTxt(ctx,draw,sem?'Sem turno':'Sem OEE',vx+64,ry+16,dFont(700,20),IC.mut);
+    }
+  });
+  y+=rows.length*RH;
+  if(draw&&iguais){
+    var lx=BX0+rows[0].m/100*BWID;
+    ctx.save();ctx.strokeStyle=IC.mut;ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(lx,yTop-6);ctx.lineTo(lx,y-4);ctx.stroke();ctx.restore();
+  }
+  y+=6;
+  dTxt(ctx,draw,iguais?'Linha tracejada = meta de OEE · barra verde atinge a meta, vermelha está abaixo':'Traço preto = meta de OEE de cada linha · barra verde atinge a meta, vermelha está abaixo',IM,y,dFont(0,20),IC.mut);
+  y+=34;
+  return y-y0;
+}
+
+/* Alto do dashboard: título, indicadores, observações, participação, situação por linha (e OEE na Performance). Retorna a altura. */
+function paintDashCab(ctx,draw,sn,r,info){
+  var CWD=IW-2*IM,y=0,a=r.a,worst=r.n.critico?'critico':'atencao',nl=r.ls.length;
+  if(draw){ctx.fillStyle=SCOL[worst];ctx.fillRect(0,0,IW,14)}
+  dTxt(ctx,draw,dFit(ctx,'DASHBOARD DA ÁREA · '+info.tema,dFont(600,22),CWD),IM,40,dFont(600,22),IC.mut);
+  var pt=DSTAT[worst],pf=dFont(700,26),ph=54;ctx.font=pf;
+  var pw=Math.ceil(ctx.measureText(pt).width)+44,fs=72,nm=String(a.nome).toUpperCase(),maxW=CWD-pw-28;
+  ctx.font=dFont(700,fs);
+  while(fs>34&&ctx.measureText(nm).width>maxW){fs-=2;ctx.font=dFont(700,fs)}
+  nm=dFit(ctx,nm,dFont(700,fs),maxW);
+  dTxt(ctx,draw,nm,IM,72,dFont(700,fs),IC.ink);
+  if(draw){
+    var py=72+Math.round(fs*0.53)-ph/2;
+    rrect(ctx,IW-IM-pw,py,pw,ph,ph/2);ctx.fillStyle=SCOL[worst];ctx.fill();
+    dTxt(ctx,draw,pt,IW-IM-pw+22,py+13,pf,'#FFFFFF');
+  }
+  y=72+fs+24;
+  dTxt(ctx,draw,info.hoje+' · '+nl+(nl===1?' linha na área':' linhas na área'),IM,y,dFont(0,26),IC.mut);y+=42;
+  dTxt(ctx,draw,dFit(ctx,info.sub,dFont(700,30),CWD),IM,y,dFont(700,30),IC.acc);y+=60;
+
+  /* indicadores: quantas linhas em cada situação (zero fica apagado para não competir com o que importa) */
+  var kp=[['critico','CRÍTICO',r.n.critico],['atencao','ATENÇÃO',r.n.atencao],['ok','OK',r.n.ok],['','SEM STATUS',r.n.sem]];
+  var TG=16,TW=Math.floor((CWD-3*TG)/4),TH=164;
+  if(draw)kp.forEach(function(k,i){
+    var x=IM+i*(TW+TG),z=k[2]===0,c=k[0]?SCOL[k[0]]:IC.ink;
+    rrect(ctx,x,y,TW,TH,14);ctx.fillStyle=z?IC.fl:DTINT[k[0]];ctx.fill();
+    ctx.save();ctx.lineWidth=2;ctx.strokeStyle=z?IC.ln:(k[0]?SCOL[k[0]]:IC.mut);if(!k[0]&&!z)ctx.setLineDash([8,6]);ctx.stroke();ctx.restore();
+    dTxt(ctx,draw,String(k[2]),x+22,y+8,dFont(700,88),z?IC.mut:c);
+    dTxt(ctx,draw,k[1],x+22,y+108,dFont(700,22),z?IC.mut:IC.ink);
+    dTxt(ctx,draw,k[2]===1?'linha':'linhas',x+22,y+136,dFont(0,20),IC.mut);
+  });
+  y+=TH+28;
+
+  /* observações da área (todas as linhas) por status */
+  var ob=r.ob;
+  if(ob.t){
+    dTxt(ctx,draw,'OBSERVAÇÕES',IM,y+4,dFont(700,20),IC.mut);
+    var its=[['atrasado',ob.atrasado,'atrasada','atrasadas'],['andamento',ob.andamento,'em andamento','em andamento'],['ok',ob.ok,'OK','OK'],['',ob.sem,'sem status','sem status']].filter(function(i){return i[1]>0});
+    var ox=IM+186,oy=y;
+    its.forEach(function(i){
+      var t=i[1]+' '+(i[1]===1?i[2]:i[3]);ctx.font=dFont(0,24);
+      var w=ctx.measureText(t).width+26;
+      if(ox+w>IW-IM){ox=IM+186;oy+=38}
+      if(draw){ctx.fillStyle=i[0]?OBS_COR[i[0]]:IC.mut;ctx.beginPath();ctx.arc(ox+8,oy+16,8,0,Math.PI*2);ctx.fill();dTxt(ctx,draw,t,ox+26,oy+2,dFont(0,24),IC.ink)}
+      ox+=w+30;
+    });
+    y=oy+50;
+  }else if(a.p!=='per'){dTxt(ctx,draw,'Nenhuma observação registrada nesta área.',IM,y,dFont(0,22),IC.mut);y+=46}
+
+  /* participação da área em cada turno (farol do dia) */
+  if(sn.pres&&a.p!=='per'){
+    dTxt(ctx,draw,'PARTICIPAÇÃO DA ÁREA NOS TURNOS',IM,y,dFont(700,20),IC.mut);y+=34;
+    var cw=Math.floor((CWD-2*12)/3);
+    if(draw)PRES_TURNOS.forEach(function(t,j){
+      var v=presVal(sn.pres,a.p,t[1]),x=IM+j*(cw+12),c=FARCOL[v]||[IC.fl,IC.mut];
+      rrect(ctx,x,y,cw,48,10);ctx.fillStyle=c[0];ctx.fill();
+      ctx.save();ctx.lineWidth=2;ctx.strokeStyle=v?c[1]:IC.ln;if(!v)ctx.setLineDash([6,4]);ctx.stroke();ctx.restore();
+      iconeFarol(ctx,v,x+28,y+24,c[1]);
+      dTxt(ctx,draw,PRES_ROT[t[1]]+' · '+PRES_TXT[v],x+54,y+12,dFont(700,22),c[1]);
+    });
+    y+=48+32;
+  }
+
+  /* situação de cada linha na área */
+  dTxt(ctx,draw,'SITUAÇÃO POR LINHA',IM,y,dFont(700,20),IC.mut);y+=34;
+  var COLS=6,MG=12,MW=Math.floor((CWD-(COLS-1)*MG)/COLS),MH=92,mx0=IM+Math.floor((CWD-(COLS*MW+(COLS-1)*MG))/2);
+  if(draw)r.ls.forEach(function(x,i){
+    var cx=mx0+(i%COLS)*(MW+MG),cy=y+Math.floor(i/COLS)*(MH+MG),k=x.sr?'sr':x.s;
+    var solid=(k==='critico'||k==='atencao'),col=k==='sr'?SCOL.sem_representante:(SCOL[k]||IC.mut);
+    rrect(ctx,cx,cy,MW,MH,12);ctx.fillStyle=solid?col:(k==='ok'?DTINT.ok:IC.fl);ctx.fill();
+    if(!solid){ctx.save();ctx.lineWidth=2;ctx.strokeStyle=k==='ok'?IC.ok:IC.ln;if(k!=='ok')ctx.setLineDash([6,4]);ctx.stroke();ctx.restore()}
+    var ln=String(x.d.linha||'').trim()||'—',lf=40;ctx.font=dFont(700,lf);
+    while(lf>22&&ctx.measureText(ln).width>MW-28){lf-=2;ctx.font=dFont(700,lf)}
+    dTxt(ctx,draw,ln,cx+14,cy+8,dFont(700,lf),solid?'#FFFFFF':(k==='ok'?IC.ok:IC.ink));
+    dTxt(ctx,draw,k==='sr'?'SEM REPRES.':DSTAT[k]||DSTAT[''],cx+14,cy+60,dFont(700,18),solid?'#FFFFFF':(k==='ok'?IC.ok:IC.mut));
+  });
+  y+=Math.ceil(r.ls.length/COLS)*(MH+MG)+14;
+
+  if(a.p==='per')y+=paintDashOee(ctx,draw,r,y)+6;
+  return y;
+}
+
+/* Tabela de OEE dentro do cartão de uma linha (Performance): dia anterior, turnos e média, com situação e impactos. */
+function paintDashOeeTab(ctx,draw,d,x,w,y0){
+  var y=y0,M=metaDe(d),md=oeeMedia(d),C2=210,C3=360,C4=610,W4=w-C4;
+  function g(k){return (d[k]==null?'':String(d[k])).trim()}
+  dTxt(ctx,draw,'META DE OEE DA LINHA: '+fmtMeta(M)+'%',x,y,dFont(700,20),IC.mut);y+=34;
+  dTxt(ctx,draw,'TURNO',x,y,dFont(700,18),IC.mut);dTxt(ctx,draw,'OEE',x+C2,y,dFont(700,18),IC.mut);
+  dTxt(ctx,draw,'SITUAÇÃO',x+C3,y,dFont(700,18),IC.mut);dTxt(ctx,draw,'IMPACTOS / INFORMAÇÃO',x+C4,y,dFont(700,18),IC.mut);
+  y+=26;
+  if(draw){ctx.fillStyle=IC.ln;ctx.fillRect(x,y,w,2)}
+  y+=2;
+  var rows=[['DIA ANTERIOR','oee_ant',null,g('oee_ant_info')],['3º TURNO','oee3_v','oee3_sem',g('oee3_i')],['1º TURNO','oee1_v','oee1_sem',g('oee1_i')],['2º TURNO','oee2_v','oee2_sem',g('oee2_i')]];
+  function linha(rot,vtxt,cor,sem,rotSit,info,infoCor,ultima){
+    ctx.font=dFont(0,22);
+    var il=info?wrapTxt(ctx,info,W4):[],rh=Math.max(62,il.length*30+26);
+    if(draw){
+      dTxt(ctx,draw,rot,x,y+20,dFont(700,21),IC.mut);
+      if(sem)dTxt(ctx,draw,'SEM TURNO',x+C2,y+20,dFont(700,22),IC.mut);
+      else dTxt(ctx,draw,vtxt||'—',x+C2,y+10,dFont(700,36),cor==='ok'?IC.ok:cor==='crit'?IC.crit:(vtxt?IC.ink:IC.mut));
+      if(cor&&!sem){iconeFarol(ctx,cor==='ok'?'p':'a',x+C3+12,y+31,cor==='ok'?IC.ok:IC.crit);dTxt(ctx,draw,rotSit,x+C3+34,y+19,dFont(700,20),IC.ink)}
+      il.forEach(function(l,i){dTxt(ctx,draw,l,x+C4,y+14+i*30,dFont(0,22),infoCor||IC.ink)});
+      if(!ultima){ctx.fillStyle=IC.ln;ctx.fillRect(x,y+rh-1,w,1)}
+    }
+    y+=rh;
+  }
+  rows.forEach(function(rw,i){
+    var sem=!!rw[2]&&semTurno(d,rw[2]),v=sem?'':g(rw[1]),c=sem?'':oeeCor(v,M);
+    linha(rw[0],v?v+'%':'',c,sem,oeeRot(v,M),rw[3],null,false);
+  });
+  if(md.n){
+    var info='Turnos que rodaram: '+juntar(md.rodou)+(md.sem.length?' · Sem turno: '+juntar(md.sem):'')+(md.falta.length?' · Falta o OEE de '+juntar(md.falta):'');
+    var mc=oeeCor(md.v,M);
+    if(draw){ctx.fillStyle=IC.ln;ctx.fillRect(x,y,w,2)}
+    y+=2;
+    linha('MÉDIA DO DIA',md.txt+'%',mc,false,oeeRot(md.v,M),info,IC.mut,true);
+  }
+  return y;
+}
+
+/* Cartão de uma linha dentro do dashboard (tit = título do grupo, desenhado acima do 1º cartão do grupo).
+   hh = altura já medida (só no desenho): o fundo precisa saber a altura antes do texto. */
+function paintDashCard(ctx,draw,sn,r,x,tit,hh){
+  var d=x.d,a=r.a,areas=sn.areas||[],s=x.s,sr=x.sr;
+  var CWD=IW-2*IM,BAR=10,PAD=26,BX=IM+BAR+PAD,BW=CWD-BAR-2*PAD,LH=36,F=dFont(0,IFS),GAP=22,y=0;
+  var col=sr?SCOL.sem_representante:(SCOL[s]||IC.mut);
+  function g(k){return (d[k]==null?'':String(d[k])).trim()}
+  if(tit){
+    if(draw){ctx.fillStyle=tit.c;rrect(ctx,IM,y+10,20,20,5);ctx.fill()}
+    dTxt(ctx,draw,tit.t,IM+32,y+2,dFont(700,28),IC.ink);
+    if(draw){ctx.font=dFont(700,28);var tw=ctx.measureText(tit.t).width;ctx.fillStyle=IC.ln;ctx.fillRect(IM+32+tw+18,y+19,CWD-(32+tw+18),2)}
+    y+=60;
+  }
+  var top=y;
+  if(draw)dBloco(ctx,IM,top,CWD,hh-top-GAP,14,'#FFFFFF',BAR,col,IC.ln);
+  y+=PAD;
+
+  var lbl=('LINHA '+g('linha')).trim();
+  dTxt(ctx,draw,lbl,BX,y,dFont(700,46),IC.ink);
+  ctx.font=dFont(700,46);var lw=ctx.measureText(lbl).width;
+  var pt=sr?'SEM REPRESENTANTE':DSTAT[s]||DSTAT[''];ctx.font=dFont(700,21);
+  var pw=Math.ceil(ctx.measureText(pt).width)+34,px=BX+lw+24;
+  if(draw){rrect(ctx,px,y+7,pw,42,21);ctx.fillStyle=col;ctx.fill();dTxt(ctx,draw,pt,px+17,y+7+10,dFont(700,21),'#FFFFFF')}
+  if(d.atualizado){
+    var mt='Editado '+hhmm(d.atualizado)+(d.por&&nomes[d.por]?' · '+nomes[d.por]:'');ctx.font=dFont(0,22);
+    var mw=ctx.measureText(mt).width;
+    if(px+pw+20<BX+BW-mw)dTxt(ctx,draw,mt,BX+BW-mw,y+20,dFont(0,22),IC.mut);
+  }
+  y+=66;
+
+  var mg=fmtDia(d[a.p+'_mig']);
+  if(mg&&ehPendente(s)){
+    if(draw){ctx.fillStyle=SCOL.atencao;ctx.beginPath();ctx.arc(BX+8,y+13,7,0,Math.PI*2);ctx.fill()}
+    dTxt(ctx,draw,'PENDÊNCIA DO DIA ANTERIOR ('+mg+')',BX+24,y+2,dFont(700,21),SCOL.atencao);y+=40;
+  }
+
+  var its=itensSel(d,a.p,areas);
+  its.forEach(function(it){
+    var bf=dFont(it.obs.length?700:0,IFS);ctx.font=bf;
+    var ls=wrapTxt(ctx,'• '+String(it.t).replace(/\?:\s/,'? '),BW);
+    ls.forEach(function(l,i){dTxt(ctx,draw,l,BX,y+i*LH,bf,IC.ink)});
+    y+=ls.length*LH+(it.obs.length?6:2);
+    it.obs.forEach(function(e,j){
+      var ox=BX+26,ow=BW-26,ip=16,tx=ox+6+ip,tw=ow-6-2*ip,oc=e.s?OBS_COR[e.s]:IC.mut;
+      ctx.font=F;
+      var l1=wrapTxt(ctx,'Observação '+(j+1)+': '+(e.t||'—'),tw),l2=e.r?wrapTxt(ctx,'Resposta: '+e.r,tw):[];
+      var bh=ip+(l1.length+l2.length)*LH+(e.s?42:0)+ip-4;
+      if(draw){
+        dBloco(ctx,ox,y,ow,bh,10,IC.fl,6,oc,null);
+        l1.concat(l2).forEach(function(l,i){dTxt(ctx,draw,l,tx,y+ip-2+i*LH,F,IC.ink)});
+        if(e.s){
+          var sy=y+ip-2+(l1.length+l2.length)*LH+8;
+          ctx.fillStyle=oc;ctx.beginPath();ctx.arc(tx+9,sy+14,9,0,Math.PI*2);ctx.fill();
+          dTxt(ctx,draw,OBS_TXT[e.s],tx+28,sy+1,dFont(700,24),oc);
+        }
+      }
+      y+=bh+10;
+    });
+  });
+  var cm=g(a.p+'_c');
+  if(cm){
+    ctx.font=F;var cl=wrapTxt(ctx,'Comentário: '+cm,BW);
+    cl.forEach(function(l,i){dTxt(ctx,draw,l,BX,y+i*LH,F,IC.ink)});
+    y+=cl.length*LH+4;
+  }
+  if(!its.length&&!cm&&a.p!=='per'){dTxt(ctx,draw,'Sem registro',BX,y,'italic '+F,IC.mut);y+=LH}
+  if(a.p==='per')y=paintDashOeeTab(ctx,draw,d,BX,BW,y+10);
+  y+=PAD-6;
+  return y+GAP;
+}
+
+async function dashImagem(sn,r,info,scratch){
+  var FH=70,CH=124,HH=Math.ceil(paintDashCab(scratch,false,sn,r,info))+6;
+  var grupos=[['critico','LINHAS EM CRÍTICO',SCOL.critico],['atencao','LINHAS EM ATENÇÃO',SCOL.atencao],['semrep','SEM REPRESENTANTE DA ÁREA',SCOL.sem_representante],['aberta','COM OBSERVAÇÃO EM ABERTO',IC.mut]];
+  var seq=[];
+  grupos.forEach(function(gp){
+    var l=r.grp[gp[0]];
+    l.forEach(function(x,i){seq.push({x:x,tit:i===0?{t:gp[1]+' · '+l.length,c:gp[2]}:null})});
+  });
+  var cards=seq.map(function(q){
+    var h=Math.ceil(paintDashCard(scratch,false,sn,r,q.x,q.tit,0));
+    var p=mkCanvas(h);paintDashCard(p[1],true,sn,r,q.x,q.tit,h);return p[0];
+  });
+  var pages=[],cur=[],curH=HH+FH;
+  cards.forEach(function(c){
+    if(cur.length&&curH+c.height>MAXH){pages.push(cur);cur=[];curH=CH+FH}
+    cur.push(c);curH+=c.height;
+  });
+  pages.push(cur);
+  var blobs=[];
+  for(var i=0;i<pages.length;i++){
+    var total=pages[i].reduce(function(s,c){return s+c.height},0)+FH+(i===0?HH:CH);
+    var p=mkCanvas(total),ctx=p[1],y=0;
+    ctx.textBaseline='top';
+    if(i===0){paintDashCab(ctx,true,sn,r,info);y=HH}
+    else{ /* páginas seguintes: faixa curta com o nome da área, para a página fazer sentido sozinha */
+      ctx.fillStyle=SCOL[r.n.critico?'critico':'atencao'];ctx.fillRect(0,0,IW,14);
+      ctx.fillStyle=IC.mut;ctx.font=dFont(600,22);ctx.fillText(dFit(ctx,'DASHBOARD DA ÁREA · '+info.tema+' · continuação',dFont(600,22),IW-2*IM),IM,36);
+      ctx.fillStyle=IC.ink;ctx.font=dFont(700,44);ctx.fillText(dFit(ctx,String(r.a.nome).toUpperCase(),dFont(700,44),IW-2*IM),IM,64);
+      y=CH;
+    }
+    pages[i].forEach(function(c){ctx.drawImage(c,0,y);y+=c.height});
+    ctx.fillStyle=IC.mut;ctx.font='22px '+FONT;
+    ctx.fillText(dFit(ctx,'Reunião PROACT · Dashboard '+r.a.nome+' · '+(sn.rotulo||''),'22px '+FONT,IW-2*IM-220),IM,total-46);
+    var pg='Página '+(i+1)+' de '+pages.length;
+    ctx.fillText(pg,IW-IM-ctx.measureText(pg).width,total-46);
+    var blob=await toBlob(p[0]);
+    if(!blob)throw new Error('Não foi possível criar o dashboard JPG.');
+    blobs.push(blob);
+    p[0].width=0;p[0].height=0;
+  }
+  cards.forEach(function(c){c.width=0;c.height=0});
+  var nome=String(r.a.nome).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'')||'Area';
+  return blobs.map(function(b,i){
+    return new File([b],'Dashboard_'+nome+'_'+info.date+'_'+info.code+(blobs.length>1?'_'+(i+1):'')+'.jpg',{type:'image/jpeg'});
+  });
+}
+
+/* Um dashboard por área com Crítico/Atenção. Cada item: {p, nome, txt, files}. Se uma área falhar, as outras continuam. */
+async function gerarDashboards(sn){
+  var rs=dashAreas(sn),out=[],info=dashInfo(sn),scratch=document.createElement('canvas').getContext('2d');
+  out.falhas=0;
+  for(var k=0;k<rs.length;k++){
+    try{out.push({p:rs[k].a.p,nome:rs[k].a.nome,txt:dashResumo(rs[k]),files:await dashImagem(sn,rs[k],info,scratch)})}
+    catch(e){console.error('Dashboard da área '+rs[k].a.nome+':',e);out.falhas++}
+  }
+  return out;
+}
+
+function abrirModal(files,dash){
   imgUrls.forEach(function(u){URL.revokeObjectURL(u)});
+  dashItens.forEach(function(d){d.urls.forEach(function(u){URL.revokeObjectURL(u)})});
   imgFiles=files;imgUrls=files.map(function(f){return URL.createObjectURL(f)});
   var l=$('imgList');l.innerHTML='';
   imgUrls.forEach(function(u,i){var im=document.createElement('img');im.src=u;im.alt='Relatório, página '+(i+1);l.appendChild(im)});
+  mostrarDash(dash);
   $('imgModal').hidden=false;$('imgModal').scrollTop=0;document.body.style.overflow='hidden';
 }
 function fecharModal(){$('imgModal').hidden=true;document.body.style.overflow=''}
-async function salvarArquivos(){
-  var data={files:imgFiles,title:'Reuni\u00e3o PROACT'};
+async function compartilhar(files,urls,titulo){
+  var data={files:files,title:titulo||'Reuni\u00e3o PROACT'};
   try{if(navigator.canShare&&navigator.canShare(data)){await navigator.share(data);return}}
   catch(e){if(e&&e.name==='AbortError')return;console.warn('Compartilhar falhou:',e)}
-  imgFiles.forEach(function(f,i){setTimeout(function(){
-    var a=document.createElement('a');a.href=imgUrls[i];a.download=f.name;a.style.display='none';
+  files.forEach(function(f,i){setTimeout(function(){
+    var a=document.createElement('a');a.href=urls[i];a.download=f.name;a.style.display='none';
     document.body.appendChild(a);a.click();a.remove();
   },i*400)});
   toast('Download iniciado');
+}
+function salvarArquivos(){return compartilhar(imgFiles,imgUrls)}
+/* v22: lista dos dashboards por área, cada um com o seu botão Compartilhar */
+function mostrarDash(dash){
+  var lista=(dash&&dash.lista)||[],box=$('dashList'),tip=$('dashTip');
+  dashItens=lista.map(function(d){return {nome:d.nome,txt:d.txt,files:d.files,urls:d.files.map(function(f){return URL.createObjectURL(f)})}});
+  box.innerHTML='';
+  $('dashBox').hidden=false;
+  $('dashTodos').hidden=dashItens.length<2;
+  if(!dashItens.length)tip.textContent=(dash&&(dash.erro||dash.falhas))
+    ?'Não foi possível gerar os dashboards por área agora. A imagem geral, acima, não foi afetada.'
+    :'Nenhuma área está em Crítico ou Atenção neste relatório, por isso não há dashboard por área.';
+  else tip.textContent='Um dashboard para cada área com linha em Crítico ou Atenção, com a situação de todas as linhas da área. Use o botão Compartilhar de cada um; se não abrir, toque e segure a imagem e escolha Salvar.'
+    +(dash.falhas?' Não foi possível gerar '+dash.falhas+(dash.falhas===1?' dashboard.':' dashboards.'):'');
+  dashItens.forEach(function(d,i){
+    var fg=document.createElement('figure'),cp=document.createElement('figcaption'),b=document.createElement('b'),sp=document.createElement('span'),bt=document.createElement('button');
+    fg.className='dash-fig';b.textContent=d.nome;sp.className='dash-sub';sp.textContent=d.txt;
+    bt.type='button';bt.className='btn sm';bt.dataset.dash=String(i);bt.textContent='Compartilhar';
+    cp.appendChild(b);cp.appendChild(sp);cp.appendChild(bt);fg.appendChild(cp);
+    d.urls.forEach(function(u,j){var im=document.createElement('img');im.src=u;im.alt='Dashboard da área '+d.nome+(d.urls.length>1?', página '+(j+1):'');fg.appendChild(im)});
+    box.appendChild(fg);
+  });
 }
 async function imagemDe(sn,btn){
   $('semImagem').hidden=true;
   var original=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando...'}
   try{
     var files=await gerarImagens(sn);
-    imgSnap=sn;abrirModal(files);
+    var dash={lista:[],falhas:0,erro:false};
+    try{dash.lista=await gerarDashboards(sn);dash.falhas=dash.lista.falhas||0}
+    catch(e){console.error('Falha ao gerar os dashboards:',e);dash.erro=true}
+    imgSnap=sn;abrirModal(files,dash);
   }catch(e){
     console.error('Falha ao gerar imagem:',e);
     $('semImagem').hidden=false;
@@ -1847,6 +2321,16 @@ async function imagemDe(sn,btn){
 }
 $('baixar').addEventListener('click',function(){imagemDe(snapAtual('Atual'),this)});
 $('imgSalvar').addEventListener('click',salvarArquivos);
+$('dashList').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-dash]');if(!b)return;
+  var d=dashItens[+b.dataset.dash];if(!d)return;
+  compartilhar(d.files,d.urls,'Dashboard '+d.nome+' · Reuni\u00e3o PROACT');
+});
+$('dashTodos').addEventListener('click',function(){
+  var fs=[],us=[];
+  dashItens.forEach(function(d){d.files.forEach(function(f,i){fs.push(f);us.push(d.urls[i])})});
+  compartilhar(fs,us,'Dashboards \u00b7 Reuni\u00e3o PROACT');
+});
 $('imgTxt').addEventListener('click',function(){if(imgSnap)copiarTexto(resumo(imgSnap))});
 $('imgClose').addEventListener('click',fecharModal);
 document.addEventListener('keydown',function(e){
@@ -1915,6 +2399,8 @@ function camposDaArea(d,a,info){
 function migrarLinha(d,dia){
   var campos={},areas=[];
   todasAreas().forEach(function(a){
+    /* v21: área tirada da linha não leva nada para o novo dia, mas a escolha de áreas da linha continua valendo */
+    if(areaOff(d,a.p)){campos['off_'+a.p]=true;return}
     var s=stOf(d,a.sk),inf={},c=camposDaArea(d,a,inf);
     /* nada em aberto e a área não está em Atenção/Crítico: não leva nada */
     if(!ehPendente(s)&&!(inf.atrasado+inf.andamento))return;
@@ -1952,6 +2438,7 @@ function prevFim(){
     if(mg.areas.length)pend.push(nome+': '+mg.areas.map(txtMigArea).join('; '));
     /* observação sem status numa área fora de Atenção/Crítico não passa: avisa para a pessoa marcar o status */
     todasAreas().forEach(function(a){
+      if(areaOff(r.data,a.p))return;
       var c=obsContar(r.data,a.p),st=stOf(r.data,a.sk),inf={};
       if(c.sem&&!ehPendente(st))avisos.push(nome+' · '+a.nome+': '+c.sem+(c.sem===1?' observação sem status (não passa':' observações sem status (não passam')+' para o novo dia). Marque OK, Em andamento ou Atrasado.');
       /* área ainda em Atenção/Crítico, mas todas as observações já estão OK: só o status iria para o novo dia */
@@ -1971,7 +2458,7 @@ function prevFim(){
     if(nota){var n=document.createElement('p');n.className='nada';n.textContent=nota;el.appendChild(n)}
   }
   bloco('Vai para o novo dia: itens em andamento ou atrasados e áreas em Atenção ou Crítico',pend,'Nada em aberto e nenhuma área em Atenção ou Crítico. O novo dia começa em branco.','',
-    'Passam as observações Em andamento e Atrasado (com a resposta), mesmo se a área estiver OK. Áreas em Atenção ou Crítico levam também o status, as opções marcadas e a observação geral. Observações OK ficam só no relatório do dia. Não passam LLSW nem os OEE dos turnos. O farol de participação recomeça em branco no novo dia.');
+    'Passam as observações Em andamento e Atrasado (com a resposta), mesmo se a área estiver OK. Áreas em Atenção ou Crítico levam também o status, as opções marcadas e a observação geral. Observações OK ficam só no relatório do dia. Não passam LLSW nem os OEE dos turnos, nem as áreas que o administrador tirou da linha (a escolha de áreas de cada linha continua no novo dia). O farol de participação recomeça em branco no novo dia.');
   bloco('OEE dia anterior do novo dia (média dos turnos que rodaram)',oees,'Nenhuma linha com OEE preenchido.');
   if(avisos.length)bloco('Confira antes de encerrar',avisos,'','falta');
 }
