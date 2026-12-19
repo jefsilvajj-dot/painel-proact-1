@@ -574,7 +574,7 @@ window.PROACT_CONFIG={
     <button type="button" class="btn sm" id="expandirTodas">Expandir todas</button>
   </div>
   <main class="linhas" id="linhas"></main>
-  <p class="versao">Painel v26 · Versão independente com Firebase · Acesso por código da equipe</p>
+  <p class="versao">Painel v27 · Versão independente com Firebase · Acesso por código da equipe</p>
 </div>
 
 <div class="modal" id="histModal" hidden role="dialog" aria-modal="true" aria-label="Histórico de relatórios">
@@ -1156,8 +1156,16 @@ function focusRow(id){
    if(nx&&ny)return Number(nx[1])-Number(ny[1]);
    return x.localeCompare(y,'pt-BR',{numeric:true,sensitivity:'base'});
  }
+ /* Reordena somente os elementos fora de posição. Reanexar todos os nós a cada
+    atualização do Firebase remove o foco do campo em que alguém está digitando. */
  function ordenarLinhasNaTela(){
-   Array.from(rows.values()).sort(function(a,b){return compararLinhas(a.data.linha,b.data.linha)||String(a.data.id).localeCompare(String(b.data.id))}).forEach(function(r){box.appendChild(r.el)});
+   var ordem=Array.from(rows.values()).sort(function(a,b){
+     return compararLinhas(a.data.linha,b.data.linha)||String(a.data.id).localeCompare(String(b.data.id));
+   });
+   for(var i=0;i<ordem.length;i++){
+     var atual=box.children[i],esperado=ordem[i].el;
+     if(atual!==esperado)box.insertBefore(esperado,atual||null);
+   }
  }
 function onLines(list,fromCache){
   var first=!loaded;
@@ -1170,11 +1178,10 @@ function onLines(list,fromCache){
     var row=rows.get(d.id);
     if(!row){row={el:build(d.id),data:d};rows.set(d.id,row);box.appendChild(row.el);lock(row.el)}
     row.data=d;
-    if(box.children[i]!==row.el)box.insertBefore(row.el,box.children[i]||null);
     apply(row);
   });
-  // Ordenar pelo numero real da linha, independentemente do campo "ordem" do Firebase.
-  ordenarLinhasNaTela();
+  // Atualizações remotas não devem tirar o foco de quem está preenchendo.
+  if(!box.contains(document.activeElement))ordenarLinhasNaTela();
   pedirNomes(list);
   podarMin(ids,fromCache);stats();showEstado();
   if(focusNew&&rows.has(focusNew))focusRow(focusNew);
@@ -1543,7 +1550,7 @@ $('expandirTodas').addEventListener('click',function(){
 box.addEventListener('focusout',function(e){
   var sec=e.target.closest&&e.target.closest('.linha');if(!sec)return;
   var id=sec.dataset.id,row=rows.get(id);
-  if(row)setTimeout(function(){if(rows.get(id)===row){apply(row);if(e.target.dataset&&e.target.dataset.f==='linha')ordenarLinhasNaTela()}},0);
+  if(row)setTimeout(function(){if(rows.get(id)===row){apply(row);ordenarLinhasNaTela()}},0);
 });
 $('tema').addEventListener('input',function(){
   if(readOnly||!store)return;
